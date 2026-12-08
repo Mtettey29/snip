@@ -1,0 +1,91 @@
+{% macro glyph(name) -%}
+<svg class="glyph" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false">{% if name == "trash" %}<path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "filter" %}<path d="M2.5 4.5h11M4.5 8h7M6.5 11.5h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% elif name == "calendar" %}<rect x="2.5" y="3.5" width="11" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 6.5h11M6 2.5v2M10 2.5v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% elif name == "chevron" %}<path d="M4 6.5 8 10.5 12 6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "back" %}<path d="M10 4 6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "download" %}<path d="M8 2.5v8M5 7.5 8 10.5 11 7.5M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "home" %}<path d="M2.5 7.5 8 2.5l5.5 5V13.5h-3.5v-4h-4v4H2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>{% elif name == "plus" %}<path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% elif name == "refresh" %}<path d="M13.5 8a5.5 5.5 0 1 1-1.6-4M13.5 2.5V5.5H10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "external" %}<path d="M6 4H3.5v8.5h8.5V10M8 3.5h4.5V8M12.5 3.5 7 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "copy" %}<rect x="5.5" y="1.5" width="8" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 4.5h-.5A1.5 1.5 0 0 0 1.5 6v7A1.5 1.5 0 0 0 3 14.5h6A1.5 1.5 0 0 0 10.5 13V12" fill="none" stroke="currentColor" stroke-width="1.5"/>{% elif name == "share" %}<path d="M8 10V2.5M5 5l3-3 3 3M3.5 8.5V13h9V8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "edit" %}<path d="M2.5 13.5l.7-3L10.8 3a1.4 1.4 0 0 1 2 2L5.2 12.8l-2.7.7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "link" %}<path d="M6.8 9.2a2.5 2.5 0 0 0 3.5.2l1.2-1.2a2.5 2.5 0 0 0-3.5-3.5L7 5.7M9.2 6.8a2.5 2.5 0 0 0-3.5-.2L4.5 7.8a2.5 2.5 0 0 0 3.5 3.5l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% elif name == "analytics" %}<path d="M2 13h12M4.5 11V8M8 11V4.5M11.5 11V6.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% elif name == "qr" %}<path fill="currentColor" d="M1 1h6v6H1zm1.5 1.5v3h3v-3zM9 1h6v6H9zm1.5 1.5v3h3v-3zM1 9h6v6H1zm1.5 1.5v3h3v-3zM9 9h2.5v2.5H9zM13 9h2v2.5h-2zM9 13h2.5v2H9zM13 13h2v2h-2z"/>{% elif name == "search" %}<circle cx="7" cy="7" r="4.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.4 10.4 13.5 13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% elif name == "return" %}<path d="M3.5 3v5a2 2 0 0 0 2 2h7M9.8 7.3 12.5 10l-2.7 2.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>{% elif name == "click" %}<path d="M4 2.5 12 7l-3.4 1.1L7.5 11.6 4 2.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>{% elif name == "sun" %}<circle cx="8" cy="8" r="2.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.5 3.5l1.1 1.1M11.4 11.4l1.1 1.1M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% elif name == "moon" %}<path d="M13 9.6A5.2 5.2 0 0 1 6.4 3 5.2 5.2 0 1 0 13 9.6Z" fill="none" stroke="currentColor" stroke-width="1.5"/>{% elif name == "monitor" %}<rect x="2" y="3" width="12" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6 13.5h4M8 11v2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>{% endif %}</svg>
+{%- endmacro %}
+
+{% macro date_filter(range_) -%}
+<label class="date-filter desk-only">
+  {{ glyph("calendar") }}
+  <span>{{ {"any": "Created date", "7": "Last 7 days", "30": "Last 30 days", "year": "This year"}[range_] }}</span>
+  {{ glyph("chevron") }}
+  <select name="range" aria-label="Created date" onchange="this.form.submit()">
+    <option value="any" {% if range_ == "any" %}selected{% endif %}>Any time</option>
+    <option value="7" {% if range_ == "7" %}selected{% endif %}>Last 7 days</option>
+    <option value="30" {% if range_ == "30" %}selected{% endif %}>Last 30 days</option>
+    <option value="year" {% if range_ == "year" %}selected{% endif %}>This year</option>
+  </select>
+</label>
+{%- endmacro %}
+
+{% macro composer(prefix, url_value, code_value, error, result, dialog=False) -%}
+<form class="card composer" action="/home" method="post">
+  {% if dialog %}<input type="hidden" name="dialog" value="1">{% endif %}
+  <input class="url" name="url" type="url" placeholder="Paste a long link" value="{{ url_value }}" autocomplete="off" aria-label="Long URL" {% if error %}aria-describedby="err-{{ prefix }}"{% endif %}>
+  <div class="compose-line">
+    <button type="button" class="name-toggle" aria-expanded="{{ 'true' if code_value or error else 'false' }}" aria-controls="custom-{{ prefix }}">Add custom name</button>
+    <div class="code-row" id="custom-{{ prefix }}">
+      <span class="prefix">{{ display_host }} /</span>
+      <input name="code" placeholder="custom name" value="{{ code_value }}" autocomplete="off" aria-label="custom name">
+    </div>
+    <button class="snip" type="submit">Snip</button>
+  </div>
+  {% if error %}<p id="err-{{ prefix }}" class="message" role="alert">{{ error }}</p>{% endif %}
+</form>
+{% if result %}
+<section class="result">
+  <p>{% if result.existing %}Existing short link.{% else %}Link created.{% endif %}</p>
+  {% if result.existing %}
+  <p>You already shortened this exact address. This is the short link already stored.</p>
+  {% endif %}
+  <p class="mono short-link">{{ result.code }} <button type="button" data-copy="{{ result.short_url }}" data-toast="Copied">Copy</button></p>
+  <p class="mono short-link">{{ result.short_url.split('://', 1)[-1] }}</p>
+  <p>{{ result.url }}</p>
+  <p class="actions">
+    <a class="btn outline" href="{{ result.short_url }}" target="_blank" rel="noopener">Open</a>
+    <a class="btn outline" href="/links/{{ result.code }}">View stats</a>
+  </p>
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro chart(dots, points, label) -%}
+<svg class="chart" viewBox="0 0 880 220" role="img" aria-label="{{ label }}">
+  {% if dots %}
+  <polygon points="{{ dots[0].x }},168 {{ points }} {{ dots[-1].x }},168" fill="rgba(34,197,94,.18)" stroke="none"></polygon>
+  {% endif %}
+  <polyline points="{{ points }}" fill="none" stroke="#22C55E" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+  {% for dot in dots %}
+  <circle cx="{{ dot.x }}" cy="{{ dot.y }}" r="4" fill="#22C55E"><title>{{ dot.label }}: {{ dot.n }}</title></circle>
+  {% if dots|length <= 10 or loop.index0 % 5 == 0 or loop.last %}
+  <text class="tick" x="{{ dot.x }}" y="206" text-anchor="middle">{{ dot.label }}</text>
+  {% endif %}
+  {% endfor %}
+</svg>
+{%- endmacro %}
+
+{% macro search_box(placeholder, label, value, field_id="") -%}
+<label class="search-field">
+  {{ glyph("search") }}
+  <input {% if field_id %}id="{{ field_id }}" {% endif %}name="q" type="search" placeholder="{{ placeholder }}" aria-label="{{ label }}" value="{{ value }}">
+</label>
+{%- endmacro %}
+
+{% macro link_row(row) -%}
+<article class="card link-card" data-link="{{ row.search }}">
+  <div class="link-top">
+    <span class="tile" aria-hidden="true">{% if row.kind == "qr" %}{{ glyph("qr") }}{% else %}{{ glyph("link") }}{% endif %}</span>
+    <div class="link-copy">
+      <p class="mono {% if row.kind == 'link' %}short-link{% endif %}">{% if row.kind == 'link' %}{{ row.title.split('://', 1)[-1] }}{% else %}{{ row.title }}{% endif %}{% if row.copy_url %} <button type="button" class="icon-btn" data-copy="{{ row.copy_url }}" data-toast="Copied" aria-label="Copy">{{ glyph("copy") }}</button>{% endif %}</p>
+      <p class="dest">{% if row.kind == "link" %}{{ glyph("return") }}{% endif %}<span>{{ row.detail }}</span></p>
+      <p class="meta">{% if row.kind == "link" %}{{ glyph("click") }} <span>{{ row.clicks }} clicks</span> {% endif %}{{ glyph("calendar") }} <span>{{ row.when_label }}</span></p>
+    </div>
+    {% if row.code %}<a class="btn ghost desk-only" href="/links/{{ row.code }}">{{ glyph("analytics") }} View stats</a>{% endif %}
+  </div>
+  {% if row.code %}
+  <a class="row-hit" href="/links/{{ row.code }}" tabindex="-1" aria-hidden="true"></a>
+  <button type="button" class="more mobile-only" data-open="#actions" aria-label="Actions" data-title="{{ row.title }}" data-detail="{{ row.detail }}" data-copy="{{ row.copy_url }}" data-stats="/links/{{ row.code }}" data-qr="/links/{{ row.code }}#qr" data-edit="/links/{{ row.code }}?edit=1" data-delete="/links/{{ row.code }}?delete=1">⋯</button>
+  {% elif row.qr_id %}
+  <a class="row-hit" href="/qr/{{ row.qr_id }}" tabindex="-1" aria-hidden="true"></a>
+  <button type="button" class="more mobile-only" data-open="#actions" aria-label="Actions" data-title="{{ row.title }}" data-detail="{{ row.meta }}" data-png="/qr/{{ row.qr_id }}/code.png" data-svg="/qr/{{ row.qr_id }}/code.svg" data-details="/qr/{{ row.qr_id }}" data-delete="/qr/{{ row.qr_id }}?delete=1">⋯</button>
+  {% endif %}
+</article>
+{%- endmacro %}

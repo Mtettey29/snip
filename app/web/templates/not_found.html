@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_art.html" import chain %}
+{% from "_ui.html" import glyph %}
+{% block title %}Link not found · Snip{% endblock %}
+{% block body_class %}{% if signed_in %}app not-found-app{% else %}paper-page server-error not-found{% endif %}{% endblock %}
+{% block body %}
+{% if signed_in %}
+{% include "sidebar.html" %}
+<div class="main">
+  <div class="card miss">
+    {{ chain() }}
+    <h1>Link not found.</h1>
+    <p>That link was not found. Check the code and try again.</p>
+    <p class="miss-url">{{ glyph("link") }} <span>{{ tried }}</span></p>
+    <p class="actions">
+      <a class="snip" href="/">{{ glyph("home") }} Go home</a>
+      <a class="btn outline" href="/links">{{ glyph("link") }} View your links</a>
+    </p>
+  </div>
+</div>
+{% else %}
+{% set contrast = True %}
+{% set error_nav = True %}
+{% include "_public_bar.html" %}
+<main class="stage">
+  {{ chain() }}
+  <h1>Link not found.</h1>
+  <p>That link was not found. Check the code and try again.</p>
+  <p class="miss-url">{{ glyph("link") }} <span>{{ tried }}</span></p>
+  <p class="actions">
+    <a class="snip" href="/">{{ glyph("home") }} Go home</a>
+    <a class="btn outline" href="/home">{{ glyph("plus") }} Create a link</a>
+  </p>
+</main>
+{% set compact = True %}
+{% include "_public_footer.html" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+<header class="topbar {% if error_nav %}error-bar{% endif %}">
+  <a href="/" class="brand">
+    <img src="/brand/snip-light.svg" alt="Snip" class="wordmark logo-light">
+    <img src="/brand/snip-dark.svg" alt="" class="wordmark logo-dark">
+  </a>
+  {% if error_nav %}
+  <nav class="public-nav" aria-label="Site">
+    <a href="/home">Shorten</a>
+    <a href="/qr">QR Codes</a>
+    <a href="/analytics">Analytics</a>
+    <a href="{{ site_links.docs }}">Docs</a>
+    <a href="{{ site_links.github }}">GitHub</a>
+  </nav>
+  <button type="button" class="icon-btn hamburger menu-btn" data-open="#public-menu" aria-label="Open menu" aria-controls="public-menu" aria-expanded="false">☰</button>
+  {% endif %}
+  <nav class="account-links">
+    {% if bar == "account" %}
+    <button type="button" class="icon-btn contrast desk-only" data-theme-cycle aria-label="Theme">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="#FAFAFA" stroke-width="1.5"><circle cx="8" cy="8" r="5.6"/><path d="M8 2.4v11.2a5.6 5.6 0 0 0 0-11.2Z" fill="#FAFAFA"/></g></svg>
+    </button>
+    <a href="/sign-in" {% if mode == "sign-in" %}aria-current="page"{% endif %}>Sign in</a>
+    <a class="snip" href="/sign-up" {% if mode == "sign-up" %}aria-current="page"{% endif %}>Get started</a>
+    {% else %}
+    {% if contrast %}<button type="button" class="icon-btn contrast" data-theme-cycle aria-label="Theme">◐</button>{% endif %}
+    <a href="/sign-in">Sign in</a>
+    <a class="snip" href="/sign-up">{% if error_nav %}Sign up{% else %}Get started{% endif %}</a>
+    {% endif %}
+  </nav>
+</header>
+{% if error_nav %}
+<dialog id="public-menu" class="drawer" aria-label="Menu">
+  <button type="button" data-close aria-label="Close">×</button>
+  <a href="/home">Shorten</a>
+  <a href="/qr">QR Codes</a>
+  <a href="/analytics">Analytics</a>
+  <a href="{{ site_links.docs }}">Docs</a>
+  <a href="{{ site_links.github }}">GitHub</a>
+  <div class="theme" role="group" aria-label="Theme">
+    <button type="button" data-theme-choice="system" aria-pressed="false">System</button>
+    <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+  </div>
+  <a href="/sign-in">Sign in</a>
+  <a href="/sign-up">Sign up</a>
+</dialog>
+{% endif %}

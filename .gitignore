@@ -1,0 +1,71 @@
+# Secrets and credentials. Never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+*secret*
+*credential*
+*token*
+service-account*.json
+serviceaccount*.json
+credentials*.json
+client_secret*.json
+
+# Docs, build guides, requirements and planning notes stay local.
+# README.md is the only Markdown file that goes public.
+docs/
+*.md
+!README.md
+BUILD-GUIDE*
+build-guide*
+INSTRUCTIONS*
+instructions*
+requirements.md
+notes/
+planning/
+
+# Mockups, wireframes, design references and screenshots
+previews/
+taste/
+mockups/
+wireframes/
+snip-mockups*/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+dist/
+build/
+
+# Local data, logs, dumps
+*.sqlite3
+*.db
+*.log
+*.dump
+*.sql
+*.bak
+
+# Editors and OS
+.vscode/
+.idea/
+.cursor/
+*.swp
+Thumbs.db
+.DS_Store

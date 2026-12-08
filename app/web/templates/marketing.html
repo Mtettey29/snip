@@ -1,0 +1,266 @@
+{% extends "base.html" %}
+{% from "_ui.html" import glyph %}
+{% macro scissors(color) -%}
+<g fill="none" stroke="{{ color }}" stroke-width="5.5" stroke-linecap="round">
+  <circle cx="0" cy="0" r="11"/>
+  <circle cx="0" cy="30" r="11"/>
+  <path d="M9 6 L46 -12 M9 24 L46 42"/>
+  <path d="M40 -16 l7 -9 M50 -2 l10 -2 M44 38 l8 8" stroke-width="3"/>
+</g>
+{%- endmacro %}
+{% macro links(n, color) -%}
+<g fill="none" stroke="{{ color }}" stroke-width="8">
+  {% for i in range(n) %}
+  <rect x="{{ i * 78 }}" y="18" width="104" height="52" rx="26"/>
+  {% if not loop.last %}
+  <rect x="{{ i * 78 + 78 }}" y="34" width="28" height="20" rx="10" fill="{{ color }}" stroke="none"/>
+  {% endif %}
+  {% endfor %}
+</g>
+{%- endmacro %}
+{% block title %}Snip{% endblock %}
+{% block body_class %}marketing{% endblock %}
+{% block body %}
+<div class="hero-band">
+  {% set contrast = True %}
+  {% include "_public_bar.html" %}
+  <section class="hero">
+    <h1><span class="sr">Long links, snipped.</span><span aria-hidden="true">Long links, <span class="slice">snipped.</span></span></h1>
+    <p class="lede">Paste a long link and get a short one to share. Pick the name yourself, make a QR code, and see how many people open it.</p>
+    <div class="hero-layout">
+      <div class="hero-shell">
+        <div class="tabs" role="tablist" aria-label="Create">
+          <button type="button" role="tab" data-tab="link" aria-selected="true">Short link</button>
+          <button type="button" role="tab" data-tab="qr" aria-selected="false">QR code</button>
+        </div>
+        <div class="hero-card">
+          <h2>Shorten a long link</h2>
+          <p class="quiet"><span class="desk-copy">Sign in with Google or email to create your link.</span><span class="mob-copy">Sign in with Google or email to create it.</span></p>
+          <form id="hero-form" action="/home" method="get">
+            <label for="hero-url">Paste your long link here</label>
+            <input id="hero-url" name="url" type="url" inputmode="url" placeholder="https://michaeltettey.dev" autocomplete="off">
+            <p class="link-options"><span class="quiet">Link options</span><span class="name-chip">{{ glyph("plus") }} Add a custom name</span></p>
+            <button class="snip" type="submit">Snip it</button>
+          </form>
+        </div>
+      </div>
+      <p class="free">Free and open source</p>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="770 460 680 310">
+          <g transform="translate(1082.0,584.0) rotate(-26) scale(0.7222) translate(-450,0)">
+<rect x="0.00" y="-28.00" width="106.00" height="56.00" rx="28" ry="28" fill="none" stroke="#FAFAFA" stroke-width="8"/>
+<rect x="76.00" y="-10.00" width="96.00" height="20.00" rx="10" ry="10" fill="#FAFAFA"/>
+<rect x="142.00" y="-28.00" width="106.00" height="56.00" rx="28" ry="28" fill="none" stroke="#FAFAFA" stroke-width="8"/>
+<rect x="218.00" y="-10.00" width="52.00" height="20.00" rx="10" ry="10" fill="#FAFAFA"/>
+<g transform="translate(10,18) rotate(7 460 0)" opacity="0.5">
+<rect x="460.00" y="-10.00" width="52.00" height="20.00" rx="10" ry="10" fill="#FAFAFA"/>
+<rect x="482.00" y="-28.00" width="106.00" height="56.00" rx="28" ry="28" fill="none" stroke="#FAFAFA" stroke-width="8"/>
+<rect x="558.00" y="-10.00" width="96.00" height="20.00" rx="10" ry="10" fill="#FAFAFA"/>
+<rect x="624.00" y="-28.00" width="106.00" height="56.00" rx="28" ry="28" fill="none" stroke="#FAFAFA" stroke-width="8"/>
+<rect x="700.00" y="-10.00" width="96.00" height="20.00" rx="10" ry="10" fill="#FAFAFA"/>
+<rect x="766.00" y="-28.00" width="106.00" height="56.00" rx="28" ry="28" fill="none" stroke="#FAFAFA" stroke-width="8"/>
+</g>
+<g transform="translate(359.0,0.0) rotate(0) scale(1.0)" fill="none" stroke="#22C55E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M76 -20 L0 0 L-38 24"/>
+<path d="M76 20 L0 0 L-38 -24"/>
+<circle cx="-49" cy="31" r="14"/>
+<circle cx="-49" cy="-31" r="14"/>
+<circle cx="0" cy="0" r="3.2" fill="#22C55E"/>
+</g>
+<line x1="432.00" y1="-34.00" x2="444.00" y2="-46.00" stroke="#22C55E" stroke-width="5" stroke-linecap="round"/>
+<line x1="432.00" y1="34.00" x2="444.00" y2="46.00" stroke="#22C55E" stroke-width="5" stroke-linecap="round"/>
+</g>
+<rect x="770.00" y="715.95" width="260.00" height="40.00" rx="12" ry="12" fill="#1A1A1A" stroke="#4A4A4A" stroke-width="1"/>
+<text x="900.00" y="735.95" font-family="JetBrains Mono, ui-monospace, monospace" font-size="20" font-weight="600" fill="#FAFAFA" text-anchor="middle" dominant-baseline="central">{{ display_host }}/docs</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+</div>
+
+<main>
+  <section class="mid">
+    <div class="wrap">
+      <div class="cut-line" aria-hidden="true"><svg viewBox="0 0 36 28" width="36" height="28"><g transform="translate(8 2) scale(0.42)">{{ scissors("#22C55E") }}</g></svg><span></span></div>
+      <h2>Short links, QR codes and click counts</h2>
+      <p class="lede">Paste a link, get a short one, and watch the clicks come in. Make a QR code for any address.</p>
+      <div class="pair">
+        <article class="panel">
+          <p class="kicker"><svg viewBox="0 0 32 16" width="32" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="16" height="12" rx="6"/><rect x="15" y="2" width="16" height="12" rx="6"/></g></svg> SHORT LINKS</p>
+          <h3>Short links you can name</h3>
+          <p>Snip gives every link a short address on {{ display_host }}. Choose the name yourself or let Snip pick one.</p>
+          <div class="inset link-demo">
+            <p class="long-url">https://en.wikipedia.org/wiki/URL</p>
+            <p class="down" aria-hidden="true">↓</p>
+            <div class="short-card">
+              <p class="grown">{{ display_host }}/docs {{ glyph("copy") }}</p>
+              <p class="quiet">{{ glyph("return") }} https://michaeltettey.dev</p>
+            </div>
+          </div>
+        </article>
+        <article class="panel">
+          <p class="kicker"><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="10" height="10" rx="2"/><rect x="16" y="2" width="10" height="10" rx="2"/><rect x="2" y="16" width="10" height="10" rx="2"/></g><rect x="18" y="18" width="6" height="6" rx="1" fill="#22C55E"/></svg> QR CODES</p>
+          <h3>A QR code for any address</h3>
+          <p>Type any web address and download the code. It does not have to be a Snip link.</p>
+          <div class="inset qr-demo">
+            <div class="code-box">{{ shot|safe }}</div>
+            <div class="downloads">
+              <span>Download PNG</span>
+              <span>Download SVG</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <article class="panel clicks">
+        <div>
+          <p class="kicker"><svg viewBox="0 0 28 22" width="28" height="22" aria-hidden="true"><g fill="currentColor"><rect x="1" y="10" width="5" height="11" rx="2"/><rect x="9" y="6" width="5" height="15" rx="2"/><rect x="17" y="12" width="5" height="9" rx="2"/></g><rect x="23" y="1" width="5" height="20" rx="2" fill="#22C55E"/></svg> CLICK COUNTS</p>
+          <h3>See every click</h3>
+          <p>Each visit to a short link is counted. A chart shows the last 7 days and your busiest day.</p>
+        </div>
+        <div class="inset chart-demo">
+          <div class="stats">
+            <p><span class="quiet">Clicks, last 7 days</span><strong>141</strong></p>
+            <p><span class="quiet">Top link</span><strong class="name">{{ display_host }}/notes</strong></p>
+          </div>
+          <div class="bars" aria-hidden="true">
+            <div style="--h:45%"><span>Tue</span></div>
+            <div style="--h:71%"><span>Wed</span></div>
+            <div style="--h:55%"><span>Thu</span></div>
+            <div class="peak" style="--h:100%"><b>31</b><span>Fri</span></div>
+            <div style="--h:61%"><span>Sat</span></div>
+            <div style="--h:84%"><span>Sun</span></div>
+            <div style="--h:39%"><span>Mon</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="wrap">
+      <div class="cut-line" aria-hidden="true"><svg viewBox="0 0 36 28" width="36" height="28"><g transform="translate(8 2) scale(0.42)">{{ scissors("#22C55E") }}</g></svg><span></span></div>
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>
+          <span class="num">1</span>
+          <div class="step-art" aria-hidden="true"><svg viewBox="0 0 340 88">{{ links(4, "currentColor") }}</svg></div>
+          <h3>Paste your link</h3>
+          <p>Drop any long web address into the box. Add a custom name if you want one.</p>
+        </li>
+        <li>
+          <span class="num">2</span>
+          <div class="step-art" aria-hidden="true">
+            <svg viewBox="0 0 340 88">
+              {{ links(2, "currentColor") }}
+              <g opacity="0.45" transform="translate(200 8)">{{ links(2, "currentColor") }}</g>
+              <g transform="translate(168 22) scale(0.7)">{{ scissors("#22C55E") }}</g>
+            </svg>
+          </div>
+          <h3>Snip it</h3>
+          <p>Snip gives you a short link on {{ display_host }}. You can make a QR code for any address too.</p>
+        </li>
+        <li>
+          <span class="num">3</span>
+          <div class="step-art" aria-hidden="true">
+            <svg viewBox="0 0 230 88">
+              {{ links(2, "currentColor") }}
+              <g fill="none" stroke="#22C55E" stroke-width="3" stroke-linecap="round">
+                <path d="M200 24 l10 -12 M200 44 h14 M200 64 l10 12"/>
+              </g>
+            </svg>
+            <span class="click-pill">+1 click</span>
+          </div>
+          <h3>Share it and watch the clicks</h3>
+          <p>Send the short link anywhere. Every visit is counted, with a chart of the last 7 days.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="oss">
+    <div class="wrap oss-grid">
+      <div>
+        <h2>Open source, and<br>yours to run.</h2>
+        <p>Snip is free and open source under the MIT licence. Read the code, change it, and run your own copy with one Docker command.</p>
+        <p class="oss-actions">
+          <a class="dark-btn" href="{{ site_links.github }}">View on GitHub</a>
+          <span class="cmd">$ docker compose up</span>
+        </p>
+      </div>
+      <div class="ribbon" aria-hidden="true">
+        <svg viewBox="780 3305 630 370">
+          <g transform="translate(792.0,3472.0)">
+<clipPath id="rdl">
+<polygon points="-60,-96.0 407.2,-74.0 335.2,74.0 -60,96.0"/>
+</clipPath>
+<clipPath id="rdr">
+<polygon points="407.2,-74.0 640,-96.0 640,96.0 335.2,74.0"/>
+</clipPath>
+<g clip-path="url(#rdl)" transform="translate(-6,-8)">
+<rect x="3.00" y="-33.00" width="574.00" height="66.00" rx="33.0" ry="33.0" fill="none" stroke="#111111" stroke-width="6"/>
+<text x="26.00" y="0.00" font-family="JetBrains Mono, ui-monospace, monospace" font-size="19" font-weight="500" fill="#111111" text-anchor="start" dominant-baseline="central">https://en.wikipedia.org/wiki/URL</text>
+</g>
+<g transform="translate(22,26) rotate(7 371.2 0)" opacity="0.6">
+<g clip-path="url(#rdr)">
+<rect x="3.00" y="-33.00" width="574.00" height="66.00" rx="33.0" ry="33.0" fill="none" stroke="#111111" stroke-width="6"/>
+<text x="26.00" y="0.00" font-family="JetBrains Mono, ui-monospace, monospace" font-size="19" font-weight="500" fill="#111111" text-anchor="start" dominant-baseline="central">https://en.wikipedia.org/wiki/URL</text>
+</g>
+</g>
+<g transform="translate(413.3,-86.6) rotate(115.9) scale(0.9)" fill="none" stroke="#111111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M76 -20 L0 0 L-38 24"/>
+<path d="M76 20 L0 0 L-38 -24"/>
+<circle cx="-49" cy="31" r="14"/>
+<circle cx="-49" cy="-31" r="14"/>
+<circle cx="0" cy="0" r="3.2" fill="#111111"/>
+</g>
+<g transform="rotate(90 104.8 92.0)">
+<g transform="translate(90.80,78.00) scale(1.7500)" fill="none" stroke="#111111" stroke-width="2.2">
+<path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+<rect x="0.00" y="114.00" width="310.00" height="66.00" rx="33.0" ry="33.0" fill="#111111"/>
+<text x="155.00" y="147.00" font-family="JetBrains Mono, ui-monospace, monospace" font-size="23" font-weight="600" fill="#22C55E" text-anchor="middle" dominant-baseline="central">{{ display_host }}/notes</text>
+</g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="mid faq">
+    <div class="wrap">
+      <div class="cut-line" aria-hidden="true"><svg viewBox="0 0 36 28" width="36" height="28"><g transform="translate(8 2) scale(0.42)">{{ scissors("#22C55E") }}</g></svg><span></span></div>
+      <div class="faq-grid">
+        <h2><span>Questions,</span> <span>answered</span></h2>
+        <div class="faq-list">
+        <details open>
+          <summary>What is Snip?</summary>
+          <p>Snip is a small open source URL shortener. Paste a long link, pick a name or let Snip choose one, and share the short link. Every visit to it is counted.</p>
+        </details>
+        <details>
+          <summary>Do I need an account?</summary>
+          <p>You need an account to create links and QR codes. Sign in with Google or email. Opening a short link needs no account.</p>
+        </details>
+        <details>
+          <summary>Can I choose the short name?</summary>
+          <p>Yes. Type a name after {{ display_host }}/. If someone already took it, Snip tells you, and you can pick another name or leave the field empty.</p>
+        </details>
+        <details>
+          <summary>Can I run Snip myself?</summary>
+          <p>Yes. Snip is open source under the MIT licence and runs with one Docker command.</p>
+        </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close">
+    <h2>Make your first short link</h2>
+    <p>Sign up for free, paste a link, and share it.</p>
+    <p class="close-actions">
+      <a class="snip" href="/sign-up">Get started for free</a>
+      <a class="btn outline" href="{{ site_links.github }}">View on GitHub</a>
+    </p>
+  </section>
+</main>
+{% include "_public_footer.html" %}
+{% endblock %}

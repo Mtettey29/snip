@@ -1,0 +1,36 @@
+<footer class="public-foot {% if compact %}compact{% endif %}">
+  {% if not compact %}
+  <div class="foot-grid">
+    <div>
+      <p class="quiet">Snip is a small open source URL shortener. Short links, QR codes and click counts.</p>
+    </div>
+    <div>
+      <p class="foot-label">Product</p>
+      <a href="/home">Shorten</a>
+      <a href="/qr">QR Codes</a>
+      <a href="/analytics">Analytics</a>
+    </div>
+    <div>
+      <p class="foot-label">Project</p>
+      <a href="{{ site_links.github }}">GitHub</a>
+      <a href="{{ site_links.docs }}">Docs</a>
+      <a href="{{ site_links.licence }}">Licence</a>
+    </div>
+    <div>
+      <p class="foot-label">Account</p>
+      <a href="/sign-in">Sign in</a>
+      <a href="/sign-up">Sign up</a>
+    </div>
+  </div>
+  {% endif %}
+  <div class="foot-bar">
+    <a href="/"><img src="/brand/snip-light.svg" alt="Snip" class="wordmark logo-light"><img src="/brand/snip-dark.svg" alt="" class="wordmark logo-dark"></a>
+    <p>© 2026 Wɔte Digital</p>
+    {% if not compact %}<p class="quiet">Open source under the MIT licence</p>{% endif %}
+    <nav>
+      <a href="{{ site_links.github }}">GitHub</a>
+      <a href="{{ site_links.docs }}">Docs</a>
+      <a href="{{ site_links.licence }}">Licence</a>
+    </nav>
+  </div>
+</footer>

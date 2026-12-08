@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}What do you want to create? · Snip{% endblock %}
+{% block body %}
+{% include "sidebar.html" %}
+<div class="main">
+  <div class="column">
+    <h1 class="page-title">What do you want to create?</h1>
+    <div class="choices">
+      <a class="card choice" href="/home">
+        <span>Shorten a link</span>
+        <span class="choice-row"><span></span><kbd>L</kbd></span>
+      </a>
+      <a class="card choice" href="/qr">
+        <span>Create a QR Code</span>
+        <span class="choice-row"><span></span><kbd>Q</kbd></span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% macro chain() -%}
+<svg class="art" viewBox="0 0 1335 236" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="16">
+    <rect x="8" y="60" width="229" height="120" rx="60"/>
+    <rect x="1098" y="60" width="229" height="120" rx="60"/>
+  </g>
+  <rect x="176" y="100" width="209" height="40" rx="20" fill="currentColor"/>
+  <rect x="950" y="100" width="209" height="40" rx="20" fill="currentColor"/>
+  <g fill="none" stroke="#22C55E" stroke-width="12" stroke-linecap="round">
+    <circle cx="526" cy="41" r="35"/>
+    <circle cx="526" cy="195" r="35"/>
+    <path d="M556 58 L842 176"/>
+    <path d="M556 177 L842 63"/>
+    <path d="M884 48 L916 14"/>
+    <path d="M884 192 L916 224"/>
+  </g>
+</svg>
+{%- endmacro %}
+
+{% macro plug() -%}
+<svg class="art" viewBox="0 0 320 92" aria-hidden="true">
+  <rect x="0.5" y="0.5" width="85" height="90" rx="16" fill="var(--canvas)" stroke="var(--line)"/>
+  <rect x="25" y="25" width="8" height="20" rx="4" fill="var(--ink)"/>
+  <rect x="53" y="25" width="8" height="20" rx="4" fill="var(--ink)"/>
+  <path fill="var(--green)" d="M121 21 118 36 117 39 130 39 125 47 110 70 117 52 108 48 112 39Z"/>
+  <g fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round">
+    <path d="M147 28 139 34"/>
+    <path d="M140 54 147 60"/>
+  </g>
+  <path d="M236 45C268 42 294 88 316 82" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+  <rect x="185" y="24" width="56" height="41" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="4"/>
+  <rect x="164" y="30.5" width="28" height="8" rx="4" fill="var(--ink)"/>
+  <rect x="164" y="50.5" width="28" height="8" rx="4" fill="var(--ink)"/>
+</svg>
+{%- endmacro %}
+
+{% macro digits() -%}
+<svg class="art" viewBox="296 60 438 170" aria-hidden="true">
+  <text x="404" y="216" fill="currentColor" font-family="Archivo Black, Inter, sans-serif" font-size="132" textLength="224" lengthAdjust="spacingAndGlyphs">500</text>
+  <path d="M418 192 L624 142" stroke="var(--paper)" stroke-width="20"/>
+  <g fill="none" stroke="var(--green)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="710" cy="80" r="11"/>
+    <circle cx="722" cy="122" r="11.5"/>
+    <path d="M632 113 L674 107 L699 91"/>
+    <path d="M641 144 L678 112 L709 116"/>
+  </g>
+</svg>
+{%- endmacro %}

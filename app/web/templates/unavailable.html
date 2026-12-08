@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_art.html" import plug %}
+{% from "_ui.html" import glyph %}
+{% block title %}Snip is unavailable{% endblock %}
+{% block body_class %}paper-page server-error unavailable{% endblock %}
+{% block body %}
+{% set contrast = True %}
+{% set error_nav = True %}
+{% include "_public_bar.html" %}
+<main class="stage">
+  {{ plug() }}
+  <h1>Snip is unavailable.</h1>
+  <p>Snip can't reach the database.</p>
+  <p class="actions">
+    <a class="snip" href="{{ retry }}">{{ glyph("refresh") }} Try again</a>
+    <a class="btn outline" href="{{ site_links.github }}">{{ glyph("external") }} Report on GitHub</a>
+  </p>
+</main>
+{% set compact = True %}
+{% include "_public_footer.html" %}
+{% endblock %}

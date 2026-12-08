@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% from "_ui.html" import chart %}
+{% block title %}Analytics · Snip{% endblock %}
+{% block body %}
+{% include "sidebar.html" %}
+<div class="main sheet">
+  <div class="column">
+    <h1 class="page-title">Analytics</h1>
+    <nav class="seg mobile-only" aria-label="Range">
+      <a href="/analytics" {% if days == 7 %}aria-current="true"{% endif %}>7 days</a>
+      <a href="/analytics?range=30" {% if days == 30 %}aria-current="true"{% endif %}>30 days</a>
+    </nav>
+    <p class="quiet">Overview</p>
+    <div class="metrics">
+      <section class="card metric">
+        <p class="quiet">Clicks</p>
+        <p class="stat">{{ click_total }}</p>
+      </section>
+      <section class="card metric">
+        <p class="quiet">Links</p>
+        <p class="stat">{{ link_total }}</p>
+      </section>
+      <section class="card metric">
+        <p class="quiet">Top link</p>
+        <p class="stat short-link">{% if top_code %}{{ top_code }}{% else %}none{% endif %}</p>
+      </section>
+    </div>
+    {% if links %}
+    <section class="card week">
+      <div class="link-top">
+        <h2>{{ week_title }}</h2>
+        <p class="quiet">{{ range_label }}</p>
+      </div>
+      <p class="quiet">{{ total_label }}</p>
+      <p class="stat">{{ week_total }}</p>
+      {{ chart(week_dots, week_points, week_title) }}
+    </section>
+    <div class="split">
+      {% if busiest %}
+      <section class="card">
+        <h2>Busiest days</h2>
+        {% for day in busiest %}
+        <p class="bar-row"><span>{{ day.weekday }} {{ day.label }}</span><span class="bar"><span style="width: {{ day.pct }}%"></span></span><span>{{ day.n }}</span></p>
+        {% endfor %}
+      </section>
+      {% endif %}
+      {% if top_links %}
+      <section class="card">
+        <h2>Top links</h2>
+        {% for link in top_links %}
+        <p class="bar-row"><a class="mono short-link" href="/links/{{ link.code }}">{{ link.code }}</a><span class="bar"><span style="width: {{ (link.clicks / top_links[0].clicks * 100)|round }}%"></span></span><span>{{ link.clicks }}</span></p>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </div>
+    <h2>Clicks by link</h2>
+    <table class="desk-only">
+      <thead><tr><th>Link</th><th>Clicks</th></tr></thead>
+      <tbody>
+        {% for link in links %}
+        <tr><td><a class="mono short-link" href="/links/{{ link.code }}">{{ link.code }}</a></td><td>{{ link.clicks }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div class="list mobile-only">
+      {% for link in links %}
+      <a class="card click-row" href="/links/{{ link.code }}"><span class="mono short-link">{{ link.code }}</span><span>{{ link.clicks }} clicks</span></a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <section class="card empty">
+      <p class="message">This account has no links.</p>
+      <p class="quiet">Clicks show up here once a short link is opened.</p>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

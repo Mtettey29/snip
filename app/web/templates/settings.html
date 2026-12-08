@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "_ui.html" import glyph %}
+{% block title %}Settings · Snip{% endblock %}
+{% block body %}
+{% include "sidebar.html" %}
+<div class="main">
+  <div class="column">
+    <h1 class="page-title">Settings</h1>
+    <h2>Profile</h2>
+    <section class="card profile">
+      <span class="avatar" id="profile-initials" aria-hidden="true"></span>
+      <div>
+        <p id="profile-name"></p>
+        <p class="quiet" id="profile-email"></p>
+      </div>
+      <button type="button" class="btn outline" id="manage-account">Manage account</button>
+    </section>
+    <h2 class="desk-only">Theme</h2>
+    <h2 class="mobile-only caps">Appearance</h2>
+    <section class="card theme-row">
+      <div>
+        <p>Color scheme</p>
+        <p class="quiet"><span class="desk-only">System follows your device.</span><span class="mobile-only">System follows your device</span></p>
+      </div>
+      <div class="theme" role="group" aria-label="Color scheme">
+        <button type="button" data-theme-choice="system" aria-pressed="false">{{ glyph("monitor") }} System</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">{{ glyph("sun") }} Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">{{ glyph("moon") }} Dark</button>
+      </div>
+    </section>
+    <a class="card mobile-only signout-row" href="/sign-out">Sign out</a>
+    <h2 class="desk-only">Danger zone</h2>
+    <h2 class="mobile-only caps">Danger zone</h2>
+    <section class="card theme-row">
+      <div>
+        <p>Delete account</p>
+        <p class="quiet">This deletes your account along with every link and QR code in it.</p>
+      </div>
+      <button type="button" class="btn ink" data-open="#delete-account">{{ glyph("trash") }} Delete account</button>
+    </section>
+  </div>
+</div>
+<dialog id="delete-account" class="sheet" aria-labelledby="delete-account-title" {% if open_delete %}data-show{% endif %}>
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="delete-account-title">Delete your account?</h2>
+    <button type="button" data-close aria-label="Close">×</button>
+  </header>
+  <p>This permanently deletes your account and everything in it:</p>
+  <ul>
+    <li>Every short link. Anyone who opens one will see Link not found.</li>
+    <li>Every QR code.</li>
+    <li>All click history.</li>
+  </ul>
+  <p>This cannot be undone.</p>
+  <form action="/settings/delete-account" method="post">
+    <label for="confirm-delete">Type DELETE to confirm</label>
+    <input id="confirm-delete" name="confirm" value="{{ confirm }}" autocomplete="off" autocapitalize="characters" inputmode="text" aria-label="Type DELETE to confirm">
+    <button class="btn ink" id="confirm-delete-btn" type="submit" disabled>Delete account</button>
+    <button type="button" class="btn outline" data-close>Cancel</button>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+{% if clerk_key %}
+{% include "clerk_boot.html" %}
+<script>
+  const manage = document.getElementById("manage-account");
+  manage.addEventListener("click", () => {
+    if (window.Clerk && window.Clerk.openUserProfile) window.Clerk.openUserProfile();
+  });
+  window.Clerk.load().then(() => {
+    const user = window.Clerk.user;
+    if (!user) return;
+    const name = user.fullName || "";
+    document.getElementById("profile-name").textContent = name;
+    const email = user.primaryEmailAddress && user.primaryEmailAddress.emailAddress;
+    document.getElementById("profile-email").textContent = email || "";
+    document.getElementById("profile-initials").textContent = name.split(" ").filter(Boolean).map((p) => p[0]).join("").slice(0, 2).toUpperCase();
+  }).catch(() => {});
+</script>
+{% endif %}
+{% endblock %}

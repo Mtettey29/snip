@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% from "_ui.html" import composer, link_row with context %}
+{% block title %}Shorten a link · Snip{% endblock %}
+{% block body %}
+{% include "sidebar.html" %}
+<div class="main">
+  <div class="column">
+    <h1 class="page-title">Shorten a link</h1>
+    {{ composer("page", url, code, error, result, False) }}
+    {% if recent %}
+    <section class="recent">
+      <div class="heading-row">
+        <h2>Recent links</h2>
+        <a href="/links">View all</a>
+      </div>
+      <div class="list">
+        {% for row in recent %}{{ link_row(row) }}{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

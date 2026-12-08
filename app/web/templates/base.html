@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" {% block html_attrs %}{% endblock %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Snip{% endblock %}</title>
+  <script>
+  (function () {
+    try {
+      if (document.documentElement.hasAttribute("data-locked")) return;
+      var choice = localStorage.getItem("snip-theme");
+      if (choice === "light" || choice === "dark") {
+        document.documentElement.setAttribute("data-theme", choice);
+      }
+    } catch (e) {}
+  })();
+  </script>
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}app{% endblock %}">
+  {% block body %}{% endblock %}
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <script src="{{ url_for('static', filename='ui.js') }}"></script>
+  <script src="{{ url_for('static', filename='copy.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

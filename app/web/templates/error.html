@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_art.html" import digits %}
+{% from "_ui.html" import glyph %}
+{% block title %}Something went wrong · Snip{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap">{% endblock %}
+{% block body_class %}paper-page server-error{% endblock %}
+{% block body %}
+{% set contrast = True %}
+{% set error_nav = True %}
+{% include "_public_bar.html" %}
+<main class="stage">
+  {{ digits() }}
+  <h1>Something went wrong.</h1>
+  <p>Snip hit an error. Reload the page, or try again in a minute.</p>
+  <p class="actions">
+    <a class="snip" href="{{ retry }}">{{ glyph("refresh") }} Try again</a>
+    <a class="btn outline" href="/">{{ glyph("home") }} Go home</a>
+  </p>
+</main>
+{% set compact = True %}
+{% include "_public_footer.html" %}
+{% endblock %}

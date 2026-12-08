@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Account deleted · Snip{% endblock %}
+{% block body_class %}paper-page{% endblock %}
+{% block body %}
+<main class="stage">
+  <h1>Delete your account?</h1>
+  {% if clerk_key %}
+  <p id="gone-pending">Snip is closing your account.</p>
+  <p id="clerk-fail" hidden role="alert">Your links and QR codes were deleted, but Snip could not delete your account. Try Delete account again.</p>
+  <button type="button" id="clerk-retry" hidden>Delete account</button>
+  {% else %}
+  <p><a href="/">Back to home</a></p>
+  {% endif %}
+</main>
+{% endblock %}
+{% block scripts %}
+{% if clerk_key %}
+{% include "clerk_boot.html" %}
+<script>
+  const fail = document.getElementById("clerk-fail");
+  const retry = document.getElementById("clerk-retry");
+  const pending = document.getElementById("gone-pending");
+  function gone() { window.location = "/"; }
+  function showFail() {
+    pending.hidden = true;
+    fail.hidden = false;
+    retry.hidden = false;
+  }
+  function run() {
+    window.Clerk.load()
+      .then(() => (window.Clerk.user ? window.Clerk.user.delete() : null))
+      .then(gone)
+      .catch(showFail);
+  }
+  retry.addEventListener("click", run);
+  run();
+</script>
+{% endif %}
+{% endblock %}

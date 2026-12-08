@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Sign out · Snip{% endblock %}
+{% block body_class %}paper-page sign-out{% endblock %}
+{% block body %}
+<main aria-live="polite">
+  <a href="/" class="mark">
+    <img src="/brand/snip-light.svg" alt="Snip" class="wordmark logo-light">
+    <img src="/brand/snip-dark.svg" alt="" class="wordmark logo-dark">
+  </a>
+  <section id="out-pending" {% if not clerk_key %}hidden{% endif %}>
+    <div class="cut">
+      <svg class="cut-open" viewBox="-304 -62.9 649.36 156.36" aria-hidden="true">
+        <rect x="-300" y="-30" width="112" height="60" rx="30" fill="none" stroke="currentColor" stroke-width="8"/>
+        <rect x="-218" y="-11" width="70" height="22" rx="11" fill="currentColor"/>
+        <g transform="translate(196,16) rotate(18)">
+          <rect x="-10" y="-11" width="70" height="22" rx="11" fill="currentColor"/>
+          <rect x="30" y="-30" width="112" height="60" rx="30" fill="none" stroke="currentColor" stroke-width="8"/>
+        </g>
+        <g transform="translate(8,2) rotate(6) scale(1.2)" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M76 -20 L0 0 L-38 24"/>
+          <path d="M76 20 L0 0 L-38 -24"/>
+          <circle cx="-49" cy="31" r="14"/>
+          <circle cx="-49" cy="-31" r="14"/>
+          <circle cx="0" cy="0" r="3.2" fill="var(--green)"/>
+        </g>
+        <line x1="88" y1="-4" x2="104" y2="1" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+        <line x1="104" y1="10" x2="120" y2="17" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+        <line x1="118" y1="24" x2="132" y2="32" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-opacity="0.6"/>
+      </svg>
+    </div>
+    <h1>Signing you out…</h1>
+    <p class="helper">Snip is closing your session.</p>
+  </section>
+  <section id="out-done" {% if clerk_key %}hidden{% endif %}>
+    <div class="cut">
+      <svg class="cut-shut" viewBox="-324 -90.87 648 124.87" aria-hidden="true">
+        <rect x="-320" y="-30" width="112" height="60" rx="30" fill="none" stroke="currentColor" stroke-width="8"/>
+        <rect x="-238" y="-11" width="80" height="22" rx="11" fill="currentColor"/>
+        <rect x="158" y="-11" width="80" height="22" rx="11" fill="currentColor"/>
+        <rect x="208" y="-30" width="112" height="60" rx="30" fill="none" stroke="currentColor" stroke-width="8"/>
+        <g transform="translate(0,-58) rotate(-18) scale(0.72)" fill="none" stroke="var(--green)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M76 -20 L0 0 L-38 24"/>
+          <path d="M76 20 L0 0 L-38 -24"/>
+          <circle cx="-49" cy="31" r="14"/>
+          <circle cx="-49" cy="-31" r="14"/>
+          <circle cx="0" cy="0" r="3.2" fill="var(--green)"/>
+        </g>
+      </svg>
+    </div>
+    <h1>You're signed out.</h1>
+    <p class="helper">Your session is closed. Come back any time.</p>
+    <p class="actions">
+      <a class="snip" href="/sign-in">Sign in again</a>
+      <a class="btn outline" href="/">Back to home</a>
+    </p>
+  </section>
+</main>
+{% set compact = True %}
+{% include "_public_footer.html" %}
+{% endblock %}
+{% block scripts %}
+{% if clerk_key %}
+{% include "clerk_boot.html" %}
+<script>
+  const wait = new Promise((resolve) => setTimeout(resolve, 600));
+  function done() {
+    document.getElementById("out-pending").hidden = true;
+    document.getElementById("out-done").hidden = false;
+  }
+  window.Clerk.load()
+    .then(() => Promise.all([window.Clerk.signOut(), wait]))
+    .then(done)
+    .catch(() => { window.location = "/sign-in"; });
+</script>
+{% endif %}
+{% endblock %}

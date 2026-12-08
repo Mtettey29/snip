@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_ui.html" import link_row, glyph, date_filter, search_box %}
+{% block title %}Links · Snip{% endblock %}
+{% block body %}
+{% include "sidebar.html" %}
+<div class="main sheet">
+  <div class="column">
+    <div class="heading-row">
+      <h1 class="page-title">Links</h1>
+      <a class="snip" href="/home">Create link</a>
+    </div>
+    <form class="search filters" action="/links" method="get">
+      {{ search_box("Search links", "Search links", query, "link-search") }}
+      <input type="hidden" name="type" value="{{ kind }}">
+      {{ date_filter(range_) }}
+      <button type="button" class="icon-btn mobile-only" data-open="#link-filter" aria-label="Filter">{{ glyph("filter") }}</button>
+    </form>
+    {% if rows %}
+    <p class="count">{{ count_label }}</p>
+    <div class="list">
+      {% for row in rows %}{{ link_row(row) }}{% endfor %}
+    </div>
+    <p class="end">You've reached the end of your links.</p>
+    {% elif filtered %}
+    <p class="message">No matching links.</p>
+    {% else %}
+    <section class="card empty">
+      <p class="message">This account has no links.</p>
+      <p class="quiet">Create link, at the top right, opens the form.</p>
+      <a class="snip mobile-only" href="/home">Create link</a>
+    </section>
+    {% endif %}
+  </div>
+</div>
+<dialog id="link-filter" class="sheet" aria-labelledby="filter-title">
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="filter-title">Filter</h2>
+    <button type="button" data-close aria-label="Close">×</button>
+  </header>
+  <form action="/links" method="get">
+    <input type="hidden" name="q" value="{{ query }}">
+    <fieldset>
+      <legend>Show</legend>
+      <div class="seg">
+        <label><input type="radio" name="type" value="all" {% if kind == "all" %}checked{% endif %}><span>All</span></label>
+        <label><input type="radio" name="type" value="links" {% if kind == "links" %}checked{% endif %}><span>Links</span></label>
+        <label><input type="radio" name="type" value="qr" {% if kind == "qr" %}checked{% endif %}><span>QR codes</span></label>
+      </div>
+    </fieldset>
+    <fieldset class="dates">
+      <legend>Created date</legend>
+      <label><input type="radio" name="range" value="any" {% if range_ == "any" %}checked{% endif %}> Any time</label>
+      <label><input type="radio" name="range" value="7" {% if range_ == "7" %}checked{% endif %}> Last 7 days</label>
+      <label><input type="radio" name="range" value="30" {% if range_ == "30" %}checked{% endif %}> Last 30 days</label>
+      <label><input type="radio" name="range" value="year" {% if range_ == "year" %}checked{% endif %}> This year</label>
+    </fieldset>
+    <button class="snip" type="submit">Show results</button>
+  </form>
+</dialog>
+{% endblock %}

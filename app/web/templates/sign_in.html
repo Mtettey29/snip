@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block html_attrs %}data-theme="dark" data-locked{% endblock %}
+{% block title %}{% if mode == "sign-up" %}Sign up{% else %}Sign in{% endif %} · Snip{% endblock %}
+{% block body_class %}gate {{ mode }}{% endblock %}
+{% block body %}
+{% set bar = "account" %}
+{% include "_public_bar.html" %}
+<main class="account">
+  <div id="clerk"></div>
+  {% if not clerk_key %}
+  <p class="message">Add CLERK_PUBLISHABLE_KEY to the environment, then reload this page.</p>
+  {% endif %}
+</main>
+{% set compact = True %}
+{% include "_public_footer.html" %}
+{% if clerk_key %}
+{% include "clerk_boot.html" %}
+<script>
+  const nextPath = {{ next_path|tojson }};
+  const page = "#111111";
+  const css = getComputedStyle(document.documentElement);
+  const paper = css.getPropertyValue("--paper").trim();
+  const ink = css.getPropertyValue("--ink").trim();
+  const line = css.getPropertyValue("--line").trim();
+  const green = css.getPropertyValue("--green").trim();
+  const label = css.getPropertyValue("--label").trim();
+  window.Clerk.load({ clerkUICtor: window.__internal_ClerkUICtor }).then(() => {
+    if (window.Clerk.user) {
+      window.location = nextPath;
+      return;
+    }
+    const node = document.getElementById("clerk");
+    const options = {
+      forceRedirectUrl: nextPath,
+      signInUrl: "/sign-in",
+      signUpUrl: "/sign-up",
+      appearance: {
+        variables: {
+          colorBackground: page,
+          colorText: "#fafafa",
+          colorTextSecondary: "#c4c4c4",
+          colorPrimary: green,
+          colorTextOnPrimaryBackground: label,
+          colorInputBackground: paper,
+          colorInputText: ink,
+          colorNeutral: line,
+          fontFamily: "Inter, Segoe UI, sans-serif",
+          borderRadius: "8px",
+        },
+        elements: {
+          rootBox: { backgroundColor: page, boxShadow: "none" },
+          cardBox: { backgroundColor: page, boxShadow: "none", border: "none" },
+          card: { backgroundColor: page, boxShadow: "none", border: "none" },
+          socialButtonsBlockButton: { color: ink, backgroundColor: paper, borderStyle: "solid", borderWidth: "1px", borderColor: line, boxShadow: "none" },
+          socialButtonsBlockButtonText: { color: ink },
+          lastAuthenticationStrategyBadge: { insetInlineEnd: "8px", top: "50%", transform: "translateY(-50%)" },
+          formFieldInput: { backgroundColor: paper, color: ink, borderColor: line },
+          formButtonPrimary: { color: label },
+        },
+      },
+    };
+    if ({{ mode|tojson }} === "sign-up") window.Clerk.mountSignUp(node, options);
+    else window.Clerk.mountSignIn(node, options);
+  }).catch((error) => {
+    const node = document.getElementById("clerk");
+    node.textContent = error && error.message ? error.message : "Clerk could not open this form. Reload the page.";
+  });
+</script>
+{% endif %}
+{% endblock %}

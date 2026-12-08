@@ -5,18 +5,18 @@
   </picture>
 </p>
 
-Snip is a small, open source URL shortener written in Python. You can read the whole thing in an afternoon and run it with one command.
+Snip is a small, open source URL shortener written in Python, built with Flask, Clerk and Postgres.
 
 ## Features
 
 - Short links with a random code, or a custom name you pick yourself
-- Sign-in with Clerk, so every link belongs to an account
+- Clerk for authentication and account management
 - Click counts and an analytics page for each account
-- QR codes for any link or address, as PNG or SVG
+- QR codes for any short link, or for any http or https address you enter, as PNG or SVG
 - A small JSON API for creating and listing links
 - Light and dark themes
 - A per-account limit on new links per hour
-- A `/health` route that checks Flask and the database
+- A `/health` route that checks the database connection
 
 ## Quick start with Docker
 
@@ -32,7 +32,7 @@ Then build and start it:
 docker compose up --build
 ```
 
-Open http://127.0.0.1:8000. Set `CLERK_AUTHORIZED_PARTIES` to `http://127.0.0.1:8000` so Clerk accepts the session.
+Open http://127.0.0.1:8000. `.env.example` sets `CLERK_AUTHORIZED_PARTIES` to `http://127.0.0.1:5000`, so change it to `http://127.0.0.1:8000` to match the Docker port.
 
 ## Quick start with Python
 
@@ -66,8 +66,8 @@ Set these in `.env`. The names are listed here, and the values are yours to supp
 
 | Method and path | What it does |
 |-----------------|--------------|
-| `GET /health` | `200` with `{"ok": true}` when Flask and the database answer, otherwise `503` |
-| `POST /api/links` | Create a link. Body: `{"url": "https://example.com", "code": "docs"}`. `code` is optional. `201` for a new link, `200` when the account already has that exact URL. |
+| `GET /health` | `200` with `{"ok": true}` when the database answers, otherwise `503` with `{"ok": false}` |
+| `POST /api/links` | Create a link. Body: `{"url": "https://example.com", "code": "docs"}`. `code` is optional. `201` for a new link, `200` when the account already has that exact URL. `400` for a bad URL or an invalid or taken custom name, and `429` when the account has used its hourly limit. |
 | `GET /api/links` | The account's links, newest first |
 | `GET /<code>/stats` | Destination, creation time and click count for the owner. Anyone else gets `404`. |
 | `GET /<code>` | Add one click, then `302` to the destination |
@@ -83,4 +83,4 @@ ruff check .
 
 ## License
 
-MIT. See the `LICENSE` file.
+© 2026 Wɔte Digital. Released under the MIT License. See the `LICENSE` file.

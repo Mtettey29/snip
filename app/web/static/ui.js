@@ -17,11 +17,11 @@
       const rect = source.getBoundingClientRect();
       dialog.style.margin = "0";
       dialog.style.position = "fixed";
-      dialog.style.top = `${rect.bottom + 8}px`;
+      dialog.style.top = `${rect.bottom + 4}px`;
       dialog.style.left = `${rect.left}px`;
     }
     dialog.showModal();
-    const field = dialog.querySelector("#confirm-delete")
+    const field = dialog.querySelector("#confirm-delete, h2[tabindex]")
       || dialog.querySelector("input:not([type=hidden]), button, a, select");
     if (field) field.focus();
   }
@@ -64,6 +64,7 @@
   function fillActions(dialog, source) {
     dialog.querySelector("#actions-title").textContent = source.dataset.title || "";
     dialog.querySelector("#actions-detail").textContent = source.dataset.detail || "";
+    dialog.classList.toggle("for-qr", Boolean(source.dataset.png));
     const map = {
       copy: source.dataset.copy,
       stats: source.dataset.stats,
@@ -123,7 +124,7 @@
       const url = qrField.value.trim();
       if (!url) { well.replaceChildren(); return; }
       timer = setTimeout(async () => {
-        const res = await fetch(`/qr/preview.svg?url=${encodeURIComponent(url)}`);
+        const res = await fetch(`/qr/preview.svg?bare=1&url=${encodeURIComponent(url)}`);
         well.innerHTML = res.ok ? await res.text() : "";
         const q = encodeURIComponent(url);
         document.querySelectorAll("[data-preview-png]").forEach((link) => {
@@ -136,6 +137,7 @@
         });
       }, 300);
     });
+    if (qrField.value.trim()) qrField.dispatchEvent(new Event("input"));
   }
 
   const box = document.querySelector("#confirm-delete");

@@ -80,12 +80,17 @@ def test_recent_links_and_home_errors():
     for name in ("a-one", "b-two", "c-three", "d-four"):
         http.post("/home", data={"url": f"https://example.com/{name}", "code": name})
     page = http.get("/home").data.decode()
-    assert page.count('class="card link-card"') == 3
+    assert page.count('class="recent-row"') == 3
+    assert "Total links" in page
+    assert "Clicks, last 7 days" in page
     assert page.index("http://localhost/d-four") < page.index("http://localhost/c-three")
     assert "http://localhost/a-one" not in page
+    taken = http.post("/home", data={"url": "https://example.com/new", "code": "b-two"})
+    assert 'class="name-field bad"' in taken.data.decode()
     bad = http.post("/home", data={"url": "notaurl", "code": "hey"})
     assert bad.status_code == 400
     body = bad.data.decode()
+    assert 'class="url bad"' in body
     assert 'value="notaurl"' in body
     assert 'value="hey"' in body
     assert 'data-copy=' in http.post(
@@ -499,3 +504,28 @@ def test_404_still_renders_when_auth_raises():
 
 def test_schema_mentions_the_qr_id():
     assert any("BIGSERIAL PRIMARY KEY" in sql for sql in _SCHEMA)
+
+
+def test_delete_confirm_opens_from_the_list_pages():
+    http, store = client()
+    http.post("/home", data={"url": "https://example.com/talk", "code": "talk"})
+    http.post("/qr", data={"url": "https://example.com/poster"})
+    qr_id = store.qrs[0]["id"]
+    links = http.get("/links?delete=talk").data.decode()
+    assert 'id="delete-link"' in links
+    assert 'action="/links/talk/delete"' in links
+    assert 'id="delete-link"' not in http.get("/links").data.decode()
+    codes = http.get(f"/qr?delete={qr_id}").data.decode()
+    assert 'id="qr-delete-now"' in codes
+    assert f'action="/qr/{qr_id}/delete"' in codes
+    assert 'id="qr-delete-now"' not in http.get("/qr?delete=999").data.decode()
+
+
+def test_bare_preview_drops_the_quiet_zone():
+    http, _store = client()
+    full = http.get("/qr/preview.svg?url=https://example.com/a").data
+    bare = http.get("/qr/preview.svg?url=https://example.com/a&bare=1").data
+    assert b"<svg" in bare
+    assert b'width="' in full
+    assert b'width="' not in bare.split(b">", 1)[0]
+

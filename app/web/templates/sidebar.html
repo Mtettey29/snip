@@ -21,7 +21,7 @@
       <span class="item-name">Links</span>
     </a>
     <a href="/qr" aria-label="QR Codes" {% if nav == "qr" %}class="selected" aria-current="page"{% endif %}>
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 1h6v6H1zm1.5 1.5v3h3v-3zM9 1h6v6H9zm1.5 1.5v3h3v-3zM1 9h6v6H1zm1.5 1.5v3h3v-3zM9 9h2.5v2.5H9zM13 9h2v2.5h-2zM9 13h2.5v2H9zM13 13h2v2h-2z"/></svg>
+      <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 2h6v6H2zm1.5 1.5v3h3v-3zM12 2h6v6h-6zm1.5 1.5v3h3v-3zM2 12h6v6H2zm1.5 1.5v3h3v-3zM12 12h2.5v2.5H12zM16 12h2v2.5h-2zM12 16h2.5v2H12zM16 16h2v2h-2z"/></svg>
       <span class="item-name">QR Codes</span>
     </a>
     <a href="/analytics" aria-label="Analytics" {% if nav == "analytics" %}class="selected" aria-current="page"{% endif %}>
@@ -36,10 +36,12 @@
         <button type="button" data-theme-choice="light" aria-label="Light" aria-pressed="false">{{ glyph("sun") }}</button>
         <button type="button" data-theme-choice="dark" aria-label="Dark" aria-pressed="false">{{ glyph("moon") }}</button>
       </div>
-      <button type="button" class="theme-cycle" data-theme-cycle aria-label="Theme">◐</button>
+      <button type="button" class="theme-cycle" data-theme-cycle aria-label="Theme">
+        <span data-for="system">{{ glyph("monitor") }}</span><span data-for="light" hidden>{{ glyph("sun") }}</span><span data-for="dark" hidden>{{ glyph("moon") }}</span>
+      </button>
     </div>
     <a href="/settings" aria-label="Settings" {% if nav == "settings" %}class="selected" aria-current="page"{% endif %}>
-      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 5h6M11.5 5h2M2.5 11h2M7.5 11h6" stroke-linecap="round"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/></svg>
       <span class="item-name">Settings</span>
     </a>
     <a class="sign-out" href="/sign-out" aria-label="Sign out">
@@ -53,23 +55,34 @@
     <img src="/brand/snip-light.svg" alt="Snip" class="wordmark logo-light">
     <img src="/brand/snip-dark.svg" alt="" class="wordmark logo-dark">
   </a>
-  <a class="snip plus" href="/create" data-open="#create-menu" aria-label="Create">+</a>
-  <button type="button" class="icon-btn hamburger" data-open="#nav-drawer" aria-label="Open menu" aria-controls="nav-drawer" aria-expanded="false">☰</button>
+  <a class="snip plus" href="/create" data-open="#create-menu" aria-label="Create">
+    <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  </a>
+  <button type="button" class="icon-btn hamburger" data-open="#nav-drawer" aria-label="Open menu" aria-controls="nav-drawer" aria-expanded="false">
+    <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+  </button>
 </header>
 <dialog id="nav-drawer" class="drawer" aria-label="Menu">
-  <button type="button" data-close aria-label="Close">×</button>
-  <a class="create snip" href="/create" data-open="#create-menu">Create</a>
-  <a href="/home" {% if nav == "home" %}aria-current="page"{% endif %}>Home</a>
-  <a href="/links" {% if nav == "links" %}aria-current="page"{% endif %}>Links</a>
-  <a href="/qr" {% if nav == "qr" %}aria-current="page"{% endif %}>QR Codes</a>
-  <a href="/analytics" {% if nav == "analytics" %}aria-current="page"{% endif %}>Analytics</a>
-  <div class="theme" role="group" aria-label="Theme">
-    <button type="button" data-theme-choice="system" aria-pressed="false">System</button>
-    <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-    <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+  <h2 class="drawer-title" tabindex="-1">Menu</h2>
+  <div class="drawer-top">
+    <a href="/home" class="brand">
+      <img src="/brand/snip-light.svg" alt="Snip" class="wordmark logo-light">
+      <img src="/brand/snip-dark.svg" alt="" class="wordmark logo-dark">
+    </a>
+    <button type="button" class="drawer-x" data-close aria-label="Close">{{ glyph("close") }}</button>
   </div>
-  <a href="/settings" {% if nav == "settings" %}aria-current="page"{% endif %}>Settings</a>
-  <a href="/sign-out">Sign out</a>
+  <a class="create snip" href="/create" data-open="#create-menu">{{ glyph("plus") }} Create</a>
+  <a href="/home" {% if nav == "home" %}aria-current="page"{% endif %}>{{ glyph("home") }} Home</a>
+  <a href="/links" {% if nav == "links" %}aria-current="page"{% endif %}>{{ glyph("link") }} Links</a>
+  <a href="/qr" {% if nav == "qr" %}aria-current="page"{% endif %}>{{ glyph("qr") }} QR Codes</a>
+  <a href="/analytics" {% if nav == "analytics" %}aria-current="page"{% endif %}>{{ glyph("analytics") }} Analytics</a>
+  <div class="theme" role="group" aria-label="Theme">
+    <button type="button" data-theme-choice="system" aria-pressed="false">{{ glyph("monitor") }} System</button>
+    <button type="button" data-theme-choice="light" aria-pressed="false">{{ glyph("sun") }} Light</button>
+    <button type="button" data-theme-choice="dark" aria-pressed="false">{{ glyph("moon") }} Dark</button>
+  </div>
+  <a href="/settings" {% if nav == "settings" %}aria-current="page"{% endif %}>{{ glyph("settings") }} Settings</a>
+  <a href="/sign-out">{{ glyph("signout") }} Sign out</a>
 </dialog>
 {% include "_dialogs.html" %}
 <script>

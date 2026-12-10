@@ -38,10 +38,11 @@ _SAME_URL = (
 
 
 class LinkError(Exception):
-    def __init__(self, status: int, message: str):
+    def __init__(self, status: int, message: str, field: str = "url"):
         super().__init__(message)
         self.status = status
         self.message = message
+        self.field = field
 
 
 def create_link(store, owner_id, url, code, *, now, limit, site_host):
@@ -55,14 +56,14 @@ def create_link(store, owner_id, url, code, *, now, limit, site_host):
     if code:
         _validate_code(code)
         if store.get_by_code(code) is not None:
-            raise LinkError(400, _TAKEN)
+            raise LinkError(400, _TAKEN, "code")
         chosen = code
     else:
         chosen = _generate(store)
     window_start = now - timedelta(hours=1)
     if store.count_created_since(owner_id, window_start) >= limit:
         message = f"This account has reached {limit} new links this hour. Wait, then try again."
-        raise LinkError(429, message)
+        raise LinkError(429, message, "")
     link = Link(code=chosen, url=url, owner_id=owner_id, created_at=now, clicks=0)
     store.insert(link)
     return link, False
@@ -158,10 +159,10 @@ def _validate_url(url, site_host):
 def _validate_code(code):
     if not _CODE.fullmatch(code):
         if len(code) < 3 or len(code) > 32:
-            raise LinkError(400, _BAD_LENGTH)
-        raise LinkError(400, _BAD_CHAR)
+            raise LinkError(400, _BAD_LENGTH, "code")
+        raise LinkError(400, _BAD_CHAR, "code")
     if code in RESERVED:
-        raise LinkError(400, _RESERVED)
+        raise LinkError(400, _RESERVED, "code")
 
 
 def _generate(store):

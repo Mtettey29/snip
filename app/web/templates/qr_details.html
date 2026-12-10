@@ -1,63 +1,61 @@
 {% extends "base.html" %}
 {% from "_ui.html" import glyph %}
+{% from "_confirm.html" import confirm_dialog with context %}
 {% block title %}QR code · Snip{% endblock %}
 {% block body %}
 {% include "sidebar.html" %}
-<div class="main">
+<div class="main detail">
   <div class="column">
     <p class="back"><a href="/qr">{{ glyph("back") }} QR Codes</a></p>
-    <section class="card detail-head">
-      <div class="link-top">
-        <p class="mono">{{ qr.url }}</p>
-        <p class="actions desk-only">
-          <a class="btn outline" href="{{ qr.url }}" target="_blank" rel="noopener">{{ glyph("external") }} Open</a>
+    <section class="card detail-head desk-only">
+      <div class="head-top">
+        <p class="mono qr-url">{{ qr.url }}</p>
+        <p class="head-actions">
           <button type="button" class="btn outline" data-copy="{{ qr.url }}" data-toast="Copied">{{ glyph("copy") }} Copy</button>
+          <a class="btn outline" href="{{ qr.url }}" target="_blank" rel="noopener">{{ glyph("external") }} Open</a>
         </p>
       </div>
-      <p class="quiet">{{ glyph("qr") }} Scanning the code opens this address.</p>
+      <p class="dest">{{ glyph("qr") }} <span>Scanning the code opens this address.</span></p>
       <p class="meta">{{ glyph("calendar") }} <span>{{ qr.when }}</span></p>
     </section>
-    <div class="split detail-grid">
-      <section class="card">
-        <p class="quiet">QR CODE</p>
-        <div class="qr-tile">{{ qr.svg|safe }}</div>
-        <p class="actions">
+    <div class="qr-grid">
+      <section class="card qr-code-card">
+        <p class="label desk-only">QR CODE</p>
+        <div class="qr-big">{{ qr.svg|safe }}</div>
+        <p class="qr-caption mobile-only">Scanning the code opens this address.</p>
+        <p class="qr-files desk-only">
           <a class="btn outline" href="/qr/{{ qr.id }}/code.png">{{ glyph("download") }} Download PNG</a>
           <a class="btn outline" href="/qr/{{ qr.id }}/code.svg">{{ glyph("download") }} Download SVG</a>
         </p>
       </section>
-      <section class="card">
-        <p class="quiet">DETAILS</p>
+      <section class="card facts-card desk-only">
+        <p class="label">DETAILS</p>
         <dl class="facts">
-          <div><dt>Destination</dt><dd>{{ qr.url }}</dd></div>
+          <div><dt>Destination</dt><dd class="mono">{{ qr.url }}</dd></div>
           <div><dt>Created</dt><dd>{{ qr.when }}</dd></div>
           <div><dt>Formats</dt><dd>PNG and SVG</dd></div>
         </dl>
       </section>
+      <section class="card dest-card mobile-only">
+        <p class="label">DESTINATION</p>
+        <p class="mono">{{ qr.url }}</p>
+        <p class="meta">{{ glyph("calendar") }} <span>Created {{ qr.when }}</span></p>
+        <div class="head-buttons">
+          <button type="button" class="btn outline" data-copy="{{ qr.url }}" data-toast="Copied">{{ glyph("copy") }} Copy</button>
+          <a class="btn outline" href="{{ qr.url }}" target="_blank" rel="noopener">{{ glyph("external") }} Open</a>
+        </div>
+      </section>
     </div>
-    <div class="danger-row">
+    <div class="danger-row desk-only">
       <button type="button" class="btn outline" data-open="#delete-qr">{{ glyph("trash") }} Delete QR code</button>
       <p class="quiet">The address it points to is not affected.</p>
     </div>
   </div>
 </div>
 <nav class="dock mobile-only" aria-label="QR actions">
-  <button type="button" data-copy="{{ qr.url }}" data-toast="Copied">{{ glyph("copy") }} Copy</button>
-  <a href="{{ qr.url }}" target="_blank" rel="noopener">{{ glyph("external") }} Open</a>
   <a href="/qr/{{ qr.id }}/code.png">{{ glyph("download") }} Download PNG</a>
   <a href="/qr/{{ qr.id }}/code.svg">{{ glyph("download") }} Download SVG</a>
   <button type="button" data-open="#delete-qr">{{ glyph("trash") }} Delete</button>
 </nav>
-<dialog id="delete-qr" class="sheet" aria-labelledby="delete-qr-title" {% if open_delete %}data-show{% endif %}>
-  <div class="grabber" aria-hidden="true"></div>
-  <header class="sheet-head">
-    <h2 id="delete-qr-title">Delete this QR code?</h2>
-    <button type="button" data-close aria-label="Close">×</button>
-  </header>
-  <p>The QR code for {{ qr.url }} will be deleted. The address it points to is not affected.</p>
-  <form action="/qr/{{ qr.id }}/delete" method="post">
-    <button class="btn ink" type="submit">{{ glyph("trash") }} Delete</button>
-  </form>
-  <button type="button" class="btn outline" data-close>Cancel</button>
-</dialog>
+{% call confirm_dialog("delete-qr", "Delete this QR code?", "/qr/" ~ qr.id ~ "/delete", open_delete) %}The QR code for {{ qr.url }} will be deleted. The address it points to is not affected.{% endcall %}
 {% endblock %}

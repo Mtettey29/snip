@@ -1,23 +1,90 @@
 {% extends "base.html" %}
-{% from "_ui.html" import composer, link_row with context %}
-{% block title %}Shorten a link · Snip{% endblock %}
+{% from "_ui.html" import glyph, mini_chart with context %}
+{% from "_art.html" import cut_chain, waiting_chain, stat_glyph, cut_rule %}
+{% block title %}Home · Snip{% endblock %}
 {% block body %}
 {% include "sidebar.html" %}
-<div class="main">
-  <div class="column">
-    <h1 class="page-title">Shorten a link</h1>
-    {{ composer("page", url, code, error, result, False) }}
-    {% if recent %}
-    <section class="recent">
-      <div class="heading-row">
-        <h2>Recent links</h2>
-        <a href="/links">View all</a>
-      </div>
-      <div class="list">
-        {% for row in recent %}{{ link_row(row) }}{% endfor %}
+<div class="main dash">
+  <h1 class="dash-title">Home</h1>
+
+  <section class="card shorten {% if not latest %}alone{% endif %} {% if error %}has-error{% endif %}">
+    <form class="shorten-form" action="/home" method="post">
+      <h2>Shorten a link</h2>
+      <input class="url {% if error and error_field == 'url' %}bad{% endif %}" name="url" type="url" placeholder="Paste a long link" value="{{ url }}" autocomplete="off" aria-label="Long URL" {% if error %}aria-describedby="home-error"{% endif %}>
+      <button type="button" class="name-toggle" aria-expanded="{{ 'true' if code or error_field == 'code' and error else 'false' }}" aria-controls="home-name">
+        {{ glyph("plus") }} Add custom name {{ glyph("chevron") }}
+      </button>
+      <label class="name-field {% if error and error_field == 'code' %}bad{% endif %}" id="home-name">
+        <span class="prefix mono">{{ display_host }} /</span>
+        <input name="code" placeholder="custom name" value="{{ code }}" autocomplete="off" aria-label="custom name">
+      </label>
+      <button class="snip" type="submit">Snip it</button>
+      {% if error %}<p id="home-error" class="message" role="alert">{{ error }}</p>{% endif %}
+    </form>
+    {% if result %}
+    <div class="shorten-side shorten-result">
+      <p class="muted">{% if result.existing %}Existing short link.{% else %}Link created.{% endif %}</p>
+      <p class="mono short-link big">{{ result.short_url.split('://', 1)[-1] }}</p>
+      <p class="dest">{{ glyph("return") }}<span>{{ result.url }}</span></p>
+      <button type="button" class="snip copy-big" data-copy="{{ result.short_url }}">
+        <span class="idle">{{ glyph("copy") }} Copy link</span><span class="done">{{ glyph("check") }} Copied</span>
+      </button>
+      <p class="result-links">
+        <a href="{{ result.short_url }}" target="_blank" rel="noopener">Open</a>
+        <a href="/links/{{ result.code }}">View stats</a>
+      </p>
+    </div>
+    {% elif latest %}
+    <div class="shorten-side shorten-art">
+      {{ cut_chain() }}
+      <span class="art-chip mono">{{ display_host }}/{{ latest }}</span>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="totals" aria-label="Totals">
+    <div class="card total-card"><p class="stat-label">{{ stat_glyph("links") }} Total links</p><p class="stat-value">{{ link_total }}</p></div>
+    <div class="card total-card"><p class="stat-label">{{ stat_glyph("clicks") }} Total clicks</p><p class="stat-value">{{ click_total }}</p></div>
+    <div class="card total-card"><p class="stat-label">{{ stat_glyph("qr") }} QR codes</p><p class="stat-value">{{ qr_total }}</p></div>
+    <div class="card total-card"><p class="stat-label">{{ stat_glyph("top") }} Top link</p>
+      {% if top %}<p class="stat-value top mono">{{ top.code }} <span class="muted desk-only">{{ top.clicks }} clicks</span></p>
+      {% else %}<p class="stat-value muted">–</p>{% endif %}
+    </div>
+  </section>
+
+  {% if recent %}
+  {{ cut_rule() }}
+  <div class="dash-bottom">
+    <section class="card recent-card">
+      <header><h2>Recent links</h2><a href="/links">View all</a></header>
+      <div class="recent-list">
+        {% for link in recent %}
+        <article class="recent-row">
+          <span class="row-tile">{{ stat_glyph("links") }}</span>
+          <div class="recent-text">
+            <a class="mono short-link" href="/links/{{ link.code }}">{{ link.short_url.split('://', 1)[-1] }}</a>
+            <p class="dest">{{ glyph("return") }}<span>{{ link.url }}</span></p>
+            <p class="meta">{{ link.clicks }} clicks · {{ link.created_label }}</p>
+          </div>
+          <button type="button" class="btn ghost square" data-copy="{{ link.short_url }}" data-toast="Copied" aria-label="Copy">{{ glyph("copy") }}</button>
+          <a class="btn ghost desk-only" href="/links/{{ link.code }}">{{ glyph("analytics") }} View stats</a>
+        </article>
+        {% endfor %}
       </div>
     </section>
-    {% endif %}
+    <section class="card week">
+      <h2>Clicks, last 7 days</h2>
+      <p class="week-total">{{ week_total }} clicks</p>
+      <div class="desk-only">{{ mini_chart(desk_plot, 396, 384, True) }}</div>
+      <div class="mobile-only">{{ mini_chart(phone_plot, 358, 250, False) }}</div>
+    </section>
   </div>
+  {% else %}
+  <section class="card dash-empty">
+    {{ waiting_chain() }}
+    <h2>No links yet</h2>
+    <p class="muted">Paste your first long link in the box above. Your short link will show up here.</p>
+  </section>
+  {% endif %}
 </div>
 {% endblock %}

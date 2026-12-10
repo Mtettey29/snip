@@ -153,7 +153,8 @@ def test_pages_for_a_signed_in_account():
     assert "Create a QR Code" in home
     assert "What do you want to create?" not in home
     assert 'name="url"' in home
-    assert home.index("Paste a long link") < home.index("snip.example /") < home.index(">Snip<")
+    dialog = home[home.index('id="create-link"'):]
+    assert dialog.index("Paste a long link") < dialog.index("snip.example") < dialog.index(">Snip<")
     assert "Collapse sidebar" in home
     assert "Expand sidebar" in home
     assert "snip-sidebar" in home
@@ -164,7 +165,7 @@ def test_pages_for_a_signed_in_account():
     analytics = http.get("/analytics").data.decode()
     assert "Top link" in analytics
     assert "Clicks this week" in analytics
-    assert 'class="chart"' in analytics
+    assert 'class="mini-chart"' in analytics
     assert "page-title" in analytics
     stats = http.get("/links/docs")
     assert b"https://example.com/handbook" in stats.data
@@ -208,7 +209,7 @@ def test_qr_encodes_any_url_for_this_account_only():
     assert made.status_code == 302
     assert made.headers["Location"].startswith("/qr/")
     page = http.get(made.headers["Location"]).data.decode()
-    assert segno.make(url).svg_inline(scale=4, light="#fff") in page
+    assert segno.make(url).svg_inline(scale=4, light="#fff", border=0, omitsize=True) in page
     assert url in page
     assert store.rows == {}
     http.post("/qr", data={"url": "https://example.com/later"})

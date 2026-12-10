@@ -1,57 +1,56 @@
 {% extends "base.html" %}
-{% from "_ui.html" import chart, glyph %}
+{% from "_ui.html" import mini_chart, glyph %}
+{% from "_confirm.html" import confirm_dialog with context %}
 {% block title %}{{ link.code }} · Snip{% endblock %}
 {% block body %}
 {% include "sidebar.html" %}
-<div class="main">
+<div class="main detail">
   <div class="column">
     <p class="back"><a href="/links">{{ glyph("back") }} Links</a></p>
     <section class="card detail-head">
-      <div class="link-top">
+      <div class="head-top">
         <p class="mono short-link code-lg">{{ link.short_url.split('://', 1)[-1] }}</p>
-        <p class="actions desk-only">
+        <p class="head-actions desk-only">
           <button type="button" class="btn outline" data-copy="{{ link.short_url }}" data-toast="Copied">{{ glyph("copy") }} Copy</button>
           <a class="btn outline" href="{{ link.short_url }}" target="_blank" rel="noopener">{{ glyph("external") }} Open</a>
         </p>
       </div>
-      <p class="dest">{{ glyph("return") }} <span>{{ link.url }}</span> <button type="button" class="btn ghost" data-open="#edit-link">{{ glyph("edit") }} Edit</button></p>
-      <p class="meta">{{ glyph("click") }} <span>{{ link.clicks }} clicks</span> {{ glyph("calendar") }} <span>{{ link.created_label }}</span></p>
-      <div class="mobile-actions mobile-only">
+      <p class="dest">{{ glyph("return") }} <span>{{ link.url }}</span> <button type="button" class="edit-btn" data-open="#edit-link">{{ glyph("edit") }} Edit</button></p>
+      <p class="meta desk-only">{{ glyph("click") }} <span>{{ link.clicks }} clicks</span> {{ glyph("calendar") }} <span>{{ link.created_label }}</span></p>
+      <p class="meta mobile-only">{{ link.clicks }} clicks · {{ link.created_label }}</p>
+      <div class="head-buttons mobile-only">
         <button type="button" class="snip" data-copy="{{ link.short_url }}" data-toast="Copied">{{ glyph("copy") }} Copy</button>
         <button type="button" class="btn outline" data-share="{{ link.short_url }}">{{ glyph("share") }} Share</button>
       </div>
     </section>
-    <div class="metrics mobile-only">
-      <section class="card metric">
-        <p class="quiet">TOTAL CLICKS</p>
-        <p class="stat">{{ link.clicks }}</p>
-      </section>
-      <section class="card metric">
-        <p class="quiet">THIS WEEK</p>
-        <p class="stat">{{ week_total }}</p>
-      </section>
+    <div class="detail-metrics mobile-only">
+      <section class="card"><p class="label">TOTAL CLICKS</p><p class="stat">{{ link.clicks }}</p></section>
+      <section class="card"><p class="label">THIS WEEK</p><p class="stat">{{ week_total }}</p></section>
     </div>
-    <div class="split detail-grid">
-      <section class="card">
-        <div class="link-top">
-          <p class="quiet desk-only">TOTAL CLICKS</p>
+    <div class="detail-cards">
+      <section class="card chart-card">
+        <div class="chart-head">
+          <p class="label desk-only">TOTAL CLICKS</p>
           <h2 class="mobile-only">Clicks this week</h2>
-          <p class="quiet">{{ range_label }}</p>
+          <p class="range"><span class="desk-only">{{ glyph("calendar") }} {{ range_label }}</span><span class="mobile-only">{{ range_short }}</span></p>
         </div>
-        <p class="stat stat-all desk-only">{{ link.clicks }}</p>
-        {{ chart(dots, points, "Clicks this week") }}
+        <p class="stat desk-only">{{ link.clicks }}</p>
+        {% if desk_plot %}
+        <div class="desk-only">{{ mini_chart(desk_plot, 496, 188, True, 6, 14, 16, 20) }}</div>
+        <div class="mobile-only">{{ mini_chart(phone_plot, 328, 212, True, 6, 14, 16, 26, True) }}</div>
+        {% endif %}
       </section>
-      <section class="card" id="qr">
-        <p class="quiet">QR CODE</p>
-        <div class="qr-tile">{{ link.svg|safe }}</div>
-        <p class="actions">
+      <section class="card qr-card" id="qr">
+        <p class="label desk-only">QR CODE</p>
+        <div class="qr-well">{{ link.svg|safe }}</div>
+        <p class="qr-downloads desk-only">
           <a class="btn outline" href="/links/{{ link.code }}/qr.png">{{ glyph("download") }} Download PNG</a>
           <a class="btn outline" href="/links/{{ link.code }}/qr.svg">{{ glyph("download") }} Download SVG</a>
         </p>
-        <p class="quiet mobile-only">QR code · Download PNG or SVG</p>
+        <div class="qr-text mobile-only"><p>QR code</p><p class="muted">Download PNG or SVG</p></div>
       </section>
     </div>
-    <div class="danger-row">
+    <div class="danger-row desk-only">
       <button type="button" class="btn outline" data-open="#delete-link">{{ glyph("trash") }} Delete link</button>
       <p class="quiet">This also deletes the link's click history.</p>
     </div>
@@ -59,37 +58,31 @@
 </div>
 <nav class="dock mobile-only" aria-label="Link actions">
   <a href="{{ link.short_url }}" target="_blank" rel="noopener">{{ glyph("external") }} Open</a>
-  <a href="#qr">{{ glyph("qr") }} QR code</a>
+  <a href="/links/{{ link.code }}/qr.png">{{ glyph("qr") }} QR code</a>
   <button type="button" data-open="#edit-link">{{ glyph("edit") }} Edit</button>
   <button type="button" data-open="#delete-link">{{ glyph("trash") }} Delete</button>
 </nav>
-<dialog id="edit-link" class="sheet" aria-labelledby="edit-title" {% if open_edit %}data-show{% endif %}>
+<dialog id="edit-link" class="sheet form-sheet" aria-labelledby="edit-title" {% if open_edit %}data-show{% endif %}>
   <div class="grabber" aria-hidden="true"></div>
   <header class="sheet-head">
-    <h2 id="edit-title">Edit destination</h2>
-    <button type="button" data-close aria-label="Close">×</button>
+    <h2 id="edit-title" tabindex="-1">Edit destination</h2>
+    <button type="button" class="sheet-x" data-close aria-label="Close">{{ glyph("close") }}</button>
   </header>
-  <form action="/links/{{ link.code }}/edit" method="post">
+  <form class="edit-form" action="/links/{{ link.code }}/edit" method="post">
     <label for="short-ro">Short link</label>
-    <input id="short-ro" value="{{ link.short_url.split('://', 1)[-1] }}" readonly aria-describedby="short-note">
-    <p id="short-note" class="quiet">The short link stays the same.</p>
+    <div class="locked">
+      <input id="short-ro" class="mono" value="{{ link.short_url.split('://', 1)[-1] }}" readonly aria-describedby="short-note">
+      {{ glyph("lock") }}
+    </div>
+    <p id="short-note" class="note">The short link stays the same.</p>
     <label for="dest-url">Destination</label>
-    <input id="dest-url" name="url" type="url" value="{{ edit_url }}" {% if edit_error %}aria-describedby="edit-error"{% endif %}>
+    <input id="dest-url" class="{% if edit_error %}bad{% endif %}" name="url" type="url" value="{{ edit_url }}" {% if edit_error %}aria-describedby="edit-error"{% endif %}>
     {% if edit_error %}<p id="edit-error" class="message" role="alert">{{ edit_error }}</p>{% endif %}
-    <button class="snip" type="submit">Save</button>
-    <button type="button" class="btn outline" data-close>Cancel</button>
+    <div class="form-buttons">
+      <button type="button" class="btn outline" data-close>Cancel</button>
+      <button class="snip" type="submit">Save</button>
+    </div>
   </form>
 </dialog>
-<dialog id="delete-link" class="sheet" aria-labelledby="delete-link-title" {% if open_delete %}data-show{% endif %}>
-  <div class="grabber" aria-hidden="true"></div>
-  <header class="sheet-head">
-    <h2 id="delete-link-title">Delete this link?</h2>
-    <button type="button" data-close aria-label="Close">×</button>
-  </header>
-  <p>snip.app/{{ link.code }} and its {{ link.clicks }} clicks will be deleted. Anyone who opens the link will see Link not found.</p>
-  <form action="/links/{{ link.code }}/delete" method="post">
-    <button class="btn ink" type="submit">{{ glyph("trash") }} Delete</button>
-  </form>
-  <button type="button" class="btn outline" data-close>Cancel</button>
-</dialog>
+{% call confirm_dialog("delete-link", "Delete this link?", "/links/" ~ link.code ~ "/delete", open_delete) %}{{ display_host }}/{{ link.code }} and its {{ link.clicks }} clicks will be deleted. Anyone who opens the link will see Link not found.{% endcall %}
 {% endblock %}

@@ -1,60 +1,71 @@
 {% extends "base.html" %}
-{% from "_ui.html" import chart %}
+{% from "_ui.html" import mini_chart, glyph %}
 {% block title %}Analytics · Snip{% endblock %}
 {% block body %}
 {% include "sidebar.html" %}
-<div class="main sheet">
+<div class="main sheet analytics">
   <div class="column">
     <h1 class="page-title">Analytics</h1>
     <nav class="seg mobile-only" aria-label="Range">
       <a href="/analytics" {% if days == 7 %}aria-current="true"{% endif %}>7 days</a>
       <a href="/analytics?range=30" {% if days == 30 %}aria-current="true"{% endif %}>30 days</a>
     </nav>
-    <p class="quiet">Overview</p>
+    <h2 class="section-title overview">Overview</h2>
     <div class="metrics">
       <section class="card metric">
-        <p class="quiet">Clicks</p>
+        <p class="label"><span class="metric-icon">{{ glyph("click") }}</span> Clicks</p>
         <p class="stat">{{ click_total }}</p>
       </section>
       <section class="card metric">
-        <p class="quiet">Links</p>
+        <p class="label"><span class="metric-icon">{{ glyph("link") }}</span> Links</p>
         <p class="stat">{{ link_total }}</p>
       </section>
       <section class="card metric">
-        <p class="quiet">Top link</p>
-        <p class="stat short-link">{% if top_code %}{{ top_code }}{% else %}none{% endif %}</p>
+        <p class="label"><span class="metric-icon">{{ glyph("trophy") }}</span> Top link</p>
+        <p class="stat mono short-link">{% if top_code %}{{ top_code }}{% else %}none{% endif %}</p>
       </section>
     </div>
     {% if links %}
-    <section class="card week">
-      <div class="link-top">
+    <div class="section-head desk-only">
+      <h2 class="section-title">{{ week_title }}</h2>
+      <p class="range">{{ glyph("calendar") }} {{ range_label }}</p>
+    </div>
+    <section class="card week-card">
+      <div class="week-head mobile-only">
         <h2>{{ week_title }}</h2>
-        <p class="quiet">{{ range_label }}</p>
+        <p class="range">{{ range_short }}</p>
       </div>
-      <p class="quiet">{{ total_label }}</p>
-      <p class="stat">{{ week_total }}</p>
-      {{ chart(week_dots, week_points, week_title) }}
+      <p class="label desk-only">{{ total_label }}</p>
+      <p class="stat">{{ week_total }}<span class="unit"> clicks</span></p>
+      <div class="desk-only">{{ mini_chart(desk_plot, 880, 270, True, 6, 14, 16, 20) }}</div>
+      <div class="mobile-only">{{ mini_chart(phone_plot, 358, 180, True, 6, 14, 16, 26, True) }}</div>
     </section>
-    <div class="split">
+    <div class="bar-cards">
       {% if busiest %}
-      <section class="card">
-        <h2>Busiest days</h2>
-        {% for day in busiest %}
-        <p class="bar-row"><span>{{ day.weekday }} {{ day.label }}</span><span class="bar"><span style="width: {{ day.pct }}%"></span></span><span>{{ day.n }}</span></p>
-        {% endfor %}
-      </section>
+      <div>
+        <h2 class="section-title mobile-only">Busiest days</h2>
+        <section class="card bar-card">
+          <h2 class="desk-only">Busiest days</h2>
+          {% for day in busiest %}
+          <p class="bar-row"><span>{{ day.weekday }} {{ day.label }}</span><span class="bar"><span style="width: {{ day.pct }}%"></span></span><span>{{ day.n }}</span></p>
+          {% endfor %}
+        </section>
+      </div>
       {% endif %}
       {% if top_links %}
-      <section class="card">
-        <h2>Top links</h2>
-        {% for link in top_links %}
-        <p class="bar-row"><a class="mono short-link" href="/links/{{ link.code }}">{{ link.code }}</a><span class="bar"><span style="width: {{ (link.clicks / top_links[0].clicks * 100)|round }}%"></span></span><span>{{ link.clicks }}</span></p>
-        {% endfor %}
-      </section>
+      <div>
+        <h2 class="section-title mobile-only">Top links</h2>
+        <section class="card bar-card">
+          <h2 class="desk-only">Top links</h2>
+          {% for link in top_links %}
+          <p class="bar-row"><a class="mono short-link" href="/links/{{ link.code }}">{{ link.code }}</a><span class="bar"><span style="width: {{ (link.clicks / top_links[0].clicks * 100)|round }}%"></span></span><span>{{ link.clicks }}</span></p>
+          {% endfor %}
+        </section>
+      </div>
       {% endif %}
     </div>
-    <h2>Clicks by link</h2>
-    <table class="desk-only">
+    <h2 class="section-title">Clicks by link</h2>
+    <table class="desk-only by-link">
       <thead><tr><th>Link</th><th>Clicks</th></tr></thead>
       <tbody>
         {% for link in links %}

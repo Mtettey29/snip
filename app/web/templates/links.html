@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% from "_ui.html" import link_row, glyph, date_filter, search_box %}
+{% from "_ui.html" import link_row, glyph, date_filter, search_box with context %}
+{% from "_confirm.html" import confirm_dialog %}
 {% block title %}Links · Snip{% endblock %}
 {% block body %}
 {% include "sidebar.html" %}
@@ -9,7 +10,7 @@
       <h1 class="page-title">Links</h1>
       <a class="snip" href="/home">Create link</a>
     </div>
-    <form class="search filters" action="/links" method="get">
+    <form class="search filters {% if not rows and not filtered %}bare{% endif %}" action="/links" method="get">
       {{ search_box("Search links", "Search links", query, "link-search") }}
       <input type="hidden" name="type" value="{{ kind }}">
       {{ date_filter(range_) }}
@@ -24,19 +25,20 @@
     {% elif filtered %}
     <p class="message">No matching links.</p>
     {% else %}
-    <section class="card empty">
+    <section class="card list-empty">
+      <span class="empty-tile" aria-hidden="true">{{ glyph("link") }}</span>
       <p class="message">This account has no links.</p>
-      <p class="quiet">Create link, at the top right, opens the form.</p>
-      <a class="snip mobile-only" href="/home">Create link</a>
+      <p class="quiet"><span class="desk-only">Create link, at the top right, opens the form.</span><span class="mobile-only">Create link opens the form.</span></p>
+      <a class="snip mobile-only" href="/home">{{ glyph("plus") }} Create link</a>
     </section>
     {% endif %}
   </div>
 </div>
-<dialog id="link-filter" class="sheet" aria-labelledby="filter-title">
+<dialog id="link-filter" class="sheet filter-sheet" aria-labelledby="filter-title">
   <div class="grabber" aria-hidden="true"></div>
-  <header class="sheet-head">
-    <h2 id="filter-title">Filter</h2>
-    <button type="button" data-close aria-label="Close">×</button>
+  <header class="filter-head">
+    <h2 id="filter-title" tabindex="-1">Filter</h2>
+    <button type="button" class="sheet-x" data-close aria-label="Close">{{ glyph("close") }}</button>
   </header>
   <form action="/links" method="get">
     <input type="hidden" name="q" value="{{ query }}">
@@ -50,12 +52,14 @@
     </fieldset>
     <fieldset class="dates">
       <legend>Created date</legend>
-      <label><input type="radio" name="range" value="any" {% if range_ == "any" %}checked{% endif %}> Any time</label>
-      <label><input type="radio" name="range" value="7" {% if range_ == "7" %}checked{% endif %}> Last 7 days</label>
-      <label><input type="radio" name="range" value="30" {% if range_ == "30" %}checked{% endif %}> Last 30 days</label>
-      <label><input type="radio" name="range" value="year" {% if range_ == "year" %}checked{% endif %}> This year</label>
+      {% for value, label in [("any", "Any time"), ("7", "Last 7 days"), ("30", "Last 30 days"), ("year", "This year")] %}
+      <label><input type="radio" name="range" value="{{ value }}" {% if range_ == value %}checked{% endif %}> {{ label }} {{ glyph("check") }}</label>
+      {% endfor %}
     </fieldset>
-    <button class="snip" type="submit">Show results</button>
+    <button class="snip" type="submit">Show {{ rows|length }} result{{ "" if rows|length == 1 else "s" }}</button>
   </form>
 </dialog>
+{% if doomed %}
+{% call confirm_dialog("delete-link", "Delete this link?", "/links/" ~ doomed.code ~ "/delete", True) %}{{ display_host }}/{{ doomed.code }} and its {{ doomed.clicks }} clicks will be deleted. Anyone who opens the link will see Link not found.{% endcall %}
+{% endif %}
 {% endblock %}

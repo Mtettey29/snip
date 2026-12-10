@@ -3,24 +3,25 @@
 {% block title %}Settings · Snip{% endblock %}
 {% block body %}
 {% include "sidebar.html" %}
-<div class="main">
+<div class="main settings">
   <div class="column">
     <h1 class="page-title">Settings</h1>
-    <h2>Profile</h2>
+    <h2 class="section-title desk-only">Profile</h2>
     <section class="card profile">
-      <span class="avatar" id="profile-initials" aria-hidden="true"></span>
-      <div>
-        <p id="profile-name"></p>
-        <p class="quiet" id="profile-email"></p>
+      <div class="who">
+        <span class="avatar" id="profile-initials" aria-hidden="true"></span>
+        <div>
+          <p class="name" id="profile-name"></p>
+          <p class="email" id="profile-email"></p>
+        </div>
       </div>
-      <button type="button" class="btn outline" id="manage-account">Manage account</button>
+      <button type="button" class="btn outline manage" id="manage-account">Manage account <span class="row-arrow mobile-only">{{ glyph("chevron") }}</span></button>
     </section>
-    <h2 class="desk-only">Theme</h2>
-    <h2 class="mobile-only caps">Appearance</h2>
+    <h2 class="section-title"><span class="desk-only">Theme</span><span class="mobile-only">Appearance</span></h2>
     <section class="card theme-row">
-      <div>
-        <p>Color scheme</p>
-        <p class="quiet"><span class="desk-only">System follows your device.</span><span class="mobile-only">System follows your device</span></p>
+      <div class="theme-copy">
+        <p class="row-title"><span class="desk-only">Color scheme</span><span class="mobile-only">Theme</span></p>
+        <p class="note"><span class="desk-only">System follows your device.</span><span class="mobile-only">System follows your device</span></p>
       </div>
       <div class="theme" role="group" aria-label="Color scheme">
         <button type="button" data-theme-choice="system" aria-pressed="false">{{ glyph("monitor") }} System</button>
@@ -28,16 +29,17 @@
         <button type="button" data-theme-choice="dark" aria-pressed="false">{{ glyph("moon") }} Dark</button>
       </div>
     </section>
-    <a class="card mobile-only signout-row" href="/sign-out">Sign out</a>
-    <h2 class="desk-only">Danger zone</h2>
-    <h2 class="mobile-only caps">Danger zone</h2>
-    <section class="card theme-row">
-      <div>
-        <p>Delete account</p>
-        <p class="quiet">This deletes your account along with every link and QR code in it.</p>
+    <a class="card mobile-only row-card" href="/sign-out">{{ glyph("signout") }} Sign out</a>
+    <h2 class="section-title">Danger zone</h2>
+    <section class="card danger-card">
+      <div class="desk-only">
+        <p class="row-title">Delete account</p>
+        <p class="note">This deletes your account along with every link and QR code in it.</p>
       </div>
-      <button type="button" class="btn ink" data-open="#delete-account">{{ glyph("trash") }} Delete account</button>
+      <button type="button" class="btn outline desk-only" data-open="#delete-account">{{ glyph("trash") }} Delete account</button>
+      <button type="button" class="row-card mobile-only" data-open="#delete-account">{{ glyph("trash") }} Delete account <span class="row-arrow">{{ glyph("chevron") }}</span></button>
     </section>
+    <p class="danger-note mobile-only">This deletes your account along with every link and QR code in it.</p>
   </div>
 </div>
 <dialog id="delete-account" class="sheet" aria-labelledby="delete-account-title" {% if open_delete %}data-show{% endif %}>

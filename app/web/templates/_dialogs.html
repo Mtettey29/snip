@@ -1,51 +1,86 @@
-{% from "_ui.html" import composer, glyph with context %}
+{% from "_ui.html" import glyph with context %}
 <dialog id="create-menu" class="sheet menu" aria-labelledby="create-menu-title">
   <div class="grabber" aria-hidden="true"></div>
   <h2 id="create-menu-title" class="menu-title">Create</h2>
-  <a class="menu-row" href="/home" data-open="#create-link"><span>{{ glyph("link") }} Shorten a link</span><kbd>L</kbd></a>
-  <a class="menu-row" href="/qr" data-open="#create-qr"><span>{{ glyph("qr") }} Create a QR Code</span><kbd>Q</kbd></a>
-  <button type="button" class="mobile-only" data-close aria-label="Close">Close</button>
+  <a class="menu-row" href="/home" data-open="#create-link"><span>{{ glyph("link") }} Shorten a link</span><kbd>L</kbd><svg class="row-arrow mobile-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  <a class="menu-row" href="/qr" data-open="#create-qr"><span>{{ glyph("qr") }} Create a QR Code</span><kbd>Q</kbd><svg class="row-arrow mobile-only" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
 </dialog>
-<dialog id="create-link" class="sheet" aria-labelledby="create-link-title" {% if open_link %}data-show{% endif %}>
+<dialog id="create-link" class="sheet form-sheet {% if dialog_result %}made{% endif %}" aria-labelledby="create-link-title" {% if open_link %}data-show{% endif %}>
   <div class="grabber" aria-hidden="true"></div>
   <header class="sheet-head">
-    <h2 id="create-link-title">Shorten a link</h2>
-    <button type="button" data-close aria-label="Close">×</button>
+    <h2 id="create-link-title" tabindex="-1">{% if dialog_result %}<span class="mobile-title">{% if dialog_result.existing %}Existing short link.{% else %}Link created.{% endif %}</span><span class="desk-title">Shorten a link</span>{% else %}Shorten a link{% endif %}</h2>
+    <button type="button" class="sheet-x" data-close aria-label="Close">{{ glyph("close") }}</button>
   </header>
-  {{ composer("dialog", dialog_url, dialog_code, dialog_error, dialog_result, True) }}
-</dialog>
-<dialog id="create-qr" class="sheet" aria-labelledby="create-qr-title" {% if open_qr %}data-show{% endif %}>
-  <div class="grabber" aria-hidden="true"></div>
-  <header class="sheet-head">
-    <h2 id="create-qr-title">Create a QR Code</h2>
-    <button type="button" data-close aria-label="Close">×</button>
-  </header>
-  <form class="card composer" action="/qr" method="post">
-    <label for="qr-url">Paste a link</label>
-    <input id="qr-url" name="url" type="url" placeholder="Paste a link" value="{{ qr_url }}" autocomplete="off" data-qr-preview {% if qr_error %}aria-describedby="qr-error"{% endif %}>
-    <p class="quiet">Scanning the code opens this address.</p>
-    <p class="quiet">PREVIEW</p>
-    <div class="preview" data-qr-well></div>
-    <p class="actions">
-      <a class="btn outline" data-preview-png href="/qr/preview.png" hidden>{{ glyph("download") }} Download PNG</a>
-      <a class="btn outline" data-preview-svg href="/qr/preview.svg" hidden>{{ glyph("download") }} Download SVG</a>
+  <form class="link-form" action="/home" method="post">
+    <input type="hidden" name="dialog" value="1">
+    <input class="url {% if dialog_error and error_field == 'url' %}bad{% endif %}" name="url" type="url" placeholder="Paste a long link" value="{{ dialog_url }}" autocomplete="off" aria-label="Long URL" {% if dialog_error %}aria-describedby="link-error"{% endif %}>
+    <button type="button" class="name-toggle" aria-expanded="{{ 'true' if dialog_code or dialog_error and error_field == 'code' else 'false' }}" aria-controls="link-name">
+      {{ glyph("plus") }} Add custom name {{ glyph("chevron") }}
+    </button>
+    <div class="code-line">
+      <label class="code-field {% if dialog_error and error_field == 'code' %}bad{% endif %}" id="link-name">
+        <span class="prefix">{{ display_host }}<span class="desk-only">&nbsp;</span>/</span>
+        <input name="code" placeholder="custom name" value="{{ dialog_code }}" autocomplete="off" aria-label="custom name">
+      </label>
+      <button class="snip" type="submit">Snip</button>
+    </div>
+    {% if dialog_error %}<p id="link-error" class="message" role="alert">{{ dialog_error }}</p>{% endif %}
+  </form>
+  {% if dialog_result %}
+  {% set short = dialog_result.short_url.split('://', 1)[-1] %}
+  <section class="link-made">
+    <p class="made-title">{% if dialog_result.existing %}Existing short link.{% else %}Link created.{% endif %}</p>
+    {% if dialog_result.existing %}<p class="made-note">You already shortened this exact address.</p>{% endif %}
+    <p class="made-code"><span class="mono">{{ dialog_result.code }}</span> <button type="button" class="text-btn" data-copy="{{ dialog_result.short_url }}" data-toast="Copied">Copy</button></p>
+    <p class="mono made-short">{{ short }}</p>
+    <p class="made-dest">{{ glyph("return") }}<span>{{ dialog_result.url }}</span></p>
+    <p class="made-links">
+      <a href="{{ dialog_result.short_url }}" target="_blank" rel="noopener">{{ glyph("external") }} Open</a>
+      <a href="/links/{{ dialog_result.code }}">{{ glyph("analytics") }} View stats</a>
     </p>
-    {% if qr_error %}<p id="qr-error" class="message" role="alert">{{ qr_error }}</p>{% endif %}
-    <button class="snip" type="submit">Create QR code</button>
+    <button type="button" class="snip copy-big made-copy" data-copy="{{ dialog_result.short_url }}">
+      <span class="idle">{{ glyph("copy") }} Copy link</span><span class="done">{{ glyph("check") }} Copied</span>
+    </button>
+  </section>
+  {% endif %}
+</dialog>
+<dialog id="create-qr" class="sheet form-sheet" aria-labelledby="create-qr-title" {% if open_qr %}data-show{% endif %}>
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head">
+    <h2 id="create-qr-title" tabindex="-1">Create a QR Code</h2>
+    <button type="button" class="sheet-x" data-close aria-label="Close">{{ glyph("close") }}</button>
+  </header>
+  <form class="qr-form" action="/qr" method="post">
+    <div class="qr-left">
+      <input class="url {% if qr_error %}bad{% endif %}" name="url" type="url" placeholder="Paste a link" value="{{ qr_url }}" autocomplete="off" aria-label="Link for the QR code" data-qr-preview {% if qr_error %}aria-describedby="qr-error"{% endif %}>
+      <button class="snip" type="submit">Create QR code</button>
+      <p class="qr-hint">Scanning the code opens this address.</p>
+      {% if qr_error %}<p id="qr-error" class="message" role="alert">{{ qr_error }}</p>{% endif %}
+    </div>
+    <div class="qr-panel">
+      <p class="qr-label">Preview</p>
+      <div class="qr-well" data-qr-well></div>
+      <p class="qr-downloads">
+        <a class="btn outline" data-preview-png href="/qr/preview.png" hidden>{{ glyph("download") }} <span><span class="desk-only">Download </span>PNG</span></a>
+        <a class="btn outline" data-preview-svg href="/qr/preview.svg" hidden>{{ glyph("download") }} <span><span class="desk-only">Download </span>SVG</span></a>
+      </p>
+    </div>
   </form>
 </dialog>
 <dialog id="actions" class="sheet actions" aria-labelledby="actions-title">
   <div class="grabber" aria-hidden="true"></div>
-  <h2 id="actions-title"></h2>
-  <p id="actions-detail" class="quiet"></p>
-  <button type="button" data-act="copy" data-copy="" data-toast="Copied" hidden>Copy link</button>
-  <a data-act="stats" hidden>View stats</a>
-  <a data-act="qr" hidden>Show QR code</a>
-  <a data-act="edit" hidden>Edit destination</a>
-  <a data-act="png" hidden>Download PNG</a>
-  <a data-act="svg" hidden>Download SVG</a>
-  <a data-act="details" hidden>View details</a>
-  <a data-act="delete" hidden>Delete</a>
-  <button type="button" data-close>Cancel</button>
+  <header class="actions-head">
+    <h2 id="actions-title" tabindex="-1"></h2>
+    <p id="actions-detail"></p>
+  </header>
+  <button type="button" data-act="copy" data-copy="" data-toast="Copied" hidden>{{ glyph("copy") }} Copy link</button>
+  <a data-act="stats" hidden>{{ glyph("analytics") }} View stats</a>
+  <a data-act="qr" hidden>{{ glyph("qr") }} Show QR code</a>
+  <a data-act="edit" hidden>{{ glyph("edit") }} Edit destination</a>
+  <a data-act="png" hidden>{{ glyph("download") }} Download PNG</a>
+  <a data-act="svg" hidden>{{ glyph("download") }} Download SVG</a>
+  <a data-act="details" hidden>{{ glyph("qr") }} View details</a>
+  <a class="act-delete" data-act="delete" hidden>{{ glyph("trash") }} Delete</a>
+  <button type="button" class="act-cancel" data-close>Cancel</button>
 </dialog>
 <div id="toast" role="status" aria-live="polite" hidden></div>

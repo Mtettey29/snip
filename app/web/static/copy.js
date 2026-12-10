@@ -1,11 +1,16 @@
 document.querySelectorAll("[data-copy]").forEach((button) => {
   button.addEventListener("click", async () => {
     const original = button.innerHTML;
+    const swaps = button.querySelector(".done");
     try {
       await navigator.clipboard.writeText(button.dataset.copy);
-      button.textContent = "Copied";
-      if (window.snipToast) window.snipToast(button.dataset.toast || "Copied");
-      setTimeout(() => { button.innerHTML = original; }, 1200);
+      if (swaps) button.classList.add("copied");
+      else button.textContent = "Copied";
+      if (window.snipToast && button.dataset.toast) window.snipToast(button.dataset.toast);
+      setTimeout(() => {
+        button.classList.remove("copied");
+        button.innerHTML = original;
+      }, 1200);
     } catch (_err) {
       button.textContent = "Copy failed";
     }

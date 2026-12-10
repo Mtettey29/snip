@@ -12,6 +12,9 @@
     document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
       btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === choice));
     });
+    document.querySelectorAll("[data-theme-cycle] [data-for]").forEach((icon) => {
+      icon.hidden = icon.dataset.for !== choice;
+    });
   }
   function store(choice) {
     try { localStorage.setItem("snip-theme", choice); } catch (e) {}

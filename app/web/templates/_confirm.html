@@ -1,0 +1,12 @@
+{% from "_ui.html" import glyph %}
+{% macro confirm_dialog(id, title, action, show=False) -%}
+<dialog id="{{ id }}" class="sheet form-sheet confirm" aria-labelledby="{{ id }}-title" {% if show %}data-show{% endif %}>
+  <div class="grabber" aria-hidden="true"></div>
+  <header class="sheet-head"><h2 id="{{ id }}-title" tabindex="-1">{{ title }}</h2></header>
+  <p class="confirm-text">{{ caller() }}</p>
+  <form class="form-buttons" action="{{ action }}" method="post">
+    <button type="button" class="btn outline" data-close>Cancel</button>
+    <button class="btn ink" type="submit"><span class="mobile-only">{{ glyph("trash") }}</span> Delete</button>
+  </form>
+</dialog>
+{%- endmacro %}

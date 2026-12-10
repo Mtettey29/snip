@@ -183,7 +183,10 @@ def home_submit():
             site_host=request.host,
         )
     except LinkError as err:
-        return _home(user, url=url, code=code, error=err.message, dialog=dialog), err.status
+        page = _home(
+            user, url=url, code=code, error=err.message, dialog=dialog, error_field=err.field
+        )
+        return page, err.status
     return _home(
         user,
         url=url if existing else "",
@@ -205,9 +208,11 @@ def links_page():
     query = request.args.get("q", "").strip().lower()
     rows = _link_rows(current_app.config["STORE"], user, query, kind, range_)
     filtered = bool(query) or kind != "all" or range_ != "any"
+    doomed = request.args.get("delete", "")
     return render_template(
         "links.html",
         rows=rows,
+        doomed=stats(current_app.config["STORE"], user, doomed) if doomed else None,
         query=request.args.get("q", ""),
         kind=kind,
         range_=range_,
@@ -226,9 +231,9 @@ def analytics():
     cards = [_card(link) for link in links]
     top = max(links, key=lambda link: (link.clicks, link.created_at)) if links else None
     days = 30 if request.args.get("range") == "30" else 7
-    dots, points = ([], "")
+    dots = []
     if links:
-        dots, points = _owner_week(current_app.config["STORE"], user, datetime.now(UTC), days)
+        dots, _points = _owner_week(current_app.config["STORE"], user, datetime.now(UTC), days)
     busiest = _busiest(dots)
     top_links = sorted((c for c in cards if c["clicks"] > 0), key=lambda c: c["clicks"], reverse=True)
     week_title = "Last 30 days" if days == 30 else "Clicks this week"
@@ -238,10 +243,11 @@ def analytics():
         click_total=sum(link.clicks for link in links),
         link_total=len(links),
         top_code=top.code if top else None,
-        week_dots=dots,
-        week_points=points,
         week_total=sum(dot["n"] for dot in dots),
         range_label=_span(dots),
+        range_short=_short_span(dots),
+        desk_plot=mini_plot(dots, 48, 846, 18, 222, steps=4),
+        phone_plot=mini_plot(dots, 40, 330, 22, 126),
         week_title=week_title,
         total_label="TOTAL CLICKS · LAST 30 DAYS" if days == 30 else "TOTAL CLICKS · THIS WEEK",
         days=days,
@@ -405,9 +411,9 @@ def _details(user, row, edit_error=None, edit_url=None, open_edit=None, open_del
     now = datetime.now(UTC)
     start = (now - timedelta(days=6)).replace(hour=0, minute=0, second=0, microsecond=0)
     times = current_app.config["STORE"].clicks_for_code_since(row.code, start)
-    dots, points = bucket_clicks(times, now)
+    dots, _points = bucket_clicks(times, now)
     link = _card(row)
-    link["svg"] = segno.make(link["short_url"]).svg_inline(scale=4, light="#fff")
+    link["svg"] = segno.make(link["short_url"]).svg_inline(scale=4, light="#fff", border=0, omitsize=True)
     if open_edit is None:
         open_edit = request.args.get("edit") == "1"
     if open_delete is None:
@@ -415,10 +421,11 @@ def _details(user, row, edit_error=None, edit_url=None, open_edit=None, open_del
     return render_template(
         "link_details.html",
         link=link,
-        dots=dots,
-        points=points,
         week_total=sum(dot["n"] for dot in dots),
         range_label=_span(dots),
+        range_short=_short_span(dots),
+        desk_plot=mini_plot(dots, 28, 482, 25, 161, unit=10),
+        phone_plot=mini_plot(dots, 24, 314, 86, 178, unit=10),
         edit_error=edit_error,
         edit_url=link["url"] if edit_url is None else edit_url,
         open_edit=open_edit,
@@ -437,11 +444,13 @@ def _qr_page(user, url="", error=None):
     if query:
         shown = [code for code in shown if query in code["url"].lower()]
     for code in shown:
-        code["svg"] = segno.make(code["url"]).svg_inline(scale=2, light="#fff")
+        code["svg"] = segno.make(code["url"]).svg_inline(scale=2, light="#fff", border=0, omitsize=True)
         code["when"] = _created_label(code["created_at"])
     pasted = url or ("" if error else request.args.get("url", ""))
+    doomed = next((c for c in all_codes if str(c["id"]) == request.args.get("delete")), None)
     return render_template(
         "qr.html",
+        doomed=doomed,
         codes=shown,
         query="" if error else request.args.get("q", ""),
         range_=range_,
@@ -451,6 +460,7 @@ def _qr_page(user, url="", error=None):
         qr_url=url if error else pasted,
         qr_error=error,
         open_qr=bool(error or pasted),
+        sample_qr=segno.make("https://snip.example/qr").svg_inline(light=None, border=0, omitsize=True, svgclass="sample") if not all_codes else "",
         nav="qr",
     )
 
@@ -464,7 +474,8 @@ def _preview(kind):
     except LinkError:
         return "", 400
     if kind == "svg":
-        svg = segno.make(url).svg_inline(scale=4, light="#fff")
+        bare = bool(request.args.get("bare"))
+        svg = segno.make(url).svg_inline(scale=4, light="#fff", border=0 if bare else 4, omitsize=bare)
         return svg, 200, {"Content-Type": "image/svg+xml; charset=utf-8"}
     return _file(url, "snip-qr-preview.png", "png")
 
@@ -493,7 +504,7 @@ def _qr_detail(user, qr_id, open_delete=None):
     if row is None:
         return _missing()
     item = dict(row)
-    item["svg"] = segno.make(item["url"]).svg_inline(scale=4, light="#fff")
+    item["svg"] = segno.make(item["url"]).svg_inline(scale=4, light="#fff", border=0, omitsize=True)
     item["when"] = _created_label(item["created_at"])
     if open_delete is None:
         open_delete = request.args.get("delete") == "1"
@@ -529,24 +540,53 @@ def _file(url, filename, kind):
     return send_file(buf, mimetype=mime, as_attachment=True, download_name=filename)
 
 
-def _home(user, url, code, error=None, result=None, dialog=False):
-    recent = [
-        row for row in _link_rows(current_app.config["STORE"], user, "") if row["kind"] == "link"
-    ]
+def _home(user, url, code, error=None, result=None, dialog=False, error_field="url"):
+    store = current_app.config["STORE"]
+    links = list_links(store, user)
+    top = max(links, key=lambda link: (link.clicks, link.created_at)) if links else None
+    dots = []
+    if links:
+        dots, _points = _owner_week(store, user, datetime.now(UTC))
     return render_template(
         "home.html",
         url="" if dialog else url,
         code="" if dialog else code,
         error=None if dialog else error,
+        error_field=error_field,
         result=None if dialog else result,
         dialog_url=url if dialog else "",
         dialog_code=code if dialog else "",
         dialog_error=error if dialog else None,
         dialog_result=result if dialog else None,
         open_link=bool(dialog and (error or result)),
-        recent=recent[:3],
+        recent=[_card(link) for link in links[:3]],
+        latest=links[0].code if links else None,
+        link_total=len(links),
+        click_total=sum(link.clicks for link in links),
+        qr_total=len(store.list_qr(user)),
+        top=top,
+        week_total=sum(dot["n"] for dot in dots),
+        desk_plot=mini_plot(dots, 54, 372, 112, 340),
+        phone_plot=mini_plot(dots, 20, 338, 62, 208),
         nav="home",
     )
+
+
+def mini_plot(dots, x0, x1, y0, y1, unit=20, steps=2):
+    """Place a week of click counts inside a box. The top tick rounds up to a multiple of unit."""
+    if not dots:
+        return None
+    peak = max(dot["n"] for dot in dots)
+    top = max(unit, -(-peak // unit) * unit)
+    step = (x1 - x0) / (len(dots) - 1)
+    marks = [
+        {"x": round(x0 + i * step, 1), "y": round(y1 - (y1 - y0) * dot["n"] / top, 1),
+         "n": dot["n"], "label": dot["label"]}
+        for i, dot in enumerate(dots)
+    ]
+    line = " ".join(f"{m['x']},{m['y']}" for m in marks)
+    ticks = [{"y": round(y1 - (y1 - y0) * v / top, 1), "v": v} for v in range(0, top + 1, top // steps)]
+    return {"marks": marks, "line": line, "floor": y1, "ticks": ticks}
 
 
 def _settings(open_delete=False, confirm=""):
@@ -591,6 +631,7 @@ def _link_rows(store, user, query, kind="all", range_="any", now=None):
                 "qr_id": qr["id"],
                 "clicks": None,
                 "detail": "QR",
+                "svg": segno.make(qr["url"]).svg_inline(scale=2, light="#fff", border=0, omitsize=True),
                 "when_label": _created_label(qr["created_at"]),
                 "meta": _created_label(qr["created_at"]),
             }
@@ -624,6 +665,15 @@ def _span(dots):
     if not dots:
         return ""
     return f"{dots[0]['label']} – {dots[-1]['label']} {dots[-1]['year']}"
+
+
+def _short_span(dots):
+    if not dots:
+        return ""
+    first, last = dots[0]["label"].split(), dots[-1]["label"].split()
+    if first[1] == last[1]:
+        return f"{first[0]}–{last[0]} {last[1]}"
+    return f"{dots[0]['label']} – {dots[-1]['label']}"
 
 
 def _card(link):

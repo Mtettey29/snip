@@ -166,6 +166,8 @@ def test_pages_for_a_signed_in_account():
     assert "Top link" in analytics
     assert "Clicks this week" in analytics
     assert 'class="mini-chart"' in analytics
+    assert 'class="chart-tip"' in analytics
+    assert " clicks</text>" in analytics
     assert "page-title" in analytics
     stats = http.get("/links/docs")
     assert b"https://example.com/handbook" in stats.data

@@ -154,4 +154,11 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.share).then(() => toast("Copied"));
     });
   });
+
+  // A tap on a chart point pins its tooltip; tapping anywhere else closes it.
+  document.addEventListener("click", (event) => {
+    const hit = event.target.closest(".chart-hit");
+    document.querySelectorAll(".chart-hit.on").forEach((node) => { if (node !== hit) node.classList.remove("on"); });
+    if (hit) hit.classList.toggle("on");
+  });
 })();

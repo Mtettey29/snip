@@ -581,7 +581,8 @@ def mini_plot(dots, x0, x1, y0, y1, unit=20, steps=2):
     step = (x1 - x0) / (len(dots) - 1)
     marks = [
         {"x": round(x0 + i * step, 1), "y": round(y1 - (y1 - y0) * dot["n"] / top, 1),
-         "n": dot["n"], "label": dot["label"]}
+         "n": dot["n"], "label": dot["label"],
+         "day": f"{dot['weekday']} {dot['label']}"}
         for i, dot in enumerate(dots)
     ]
     line = " ".join(f"{m['x']},{m['y']}" for m in marks)

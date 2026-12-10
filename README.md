@@ -18,6 +18,23 @@ Snip is a small, open source URL shortener written in Python, built with Flask, 
 - A per-account limit on new links per hour
 - A `/health` route that checks the database connection
 
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/home.png" alt="The Snip home page with the shorten form, totals and recent links"><br><sub>Home: shorten a link, then see totals and recent links.</sub></td>
+    <td width="50%"><img src="assets/screenshots/links.png" alt="The links list with links and QR codes"><br><sub>Links: every short link and QR code in one searchable list.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/analytics.png" alt="The analytics page with the weekly chart and a tooltip"><br><sub>Analytics: clicks for the week, with a tooltip on each day.</sub></td>
+    <td width="50%"><img src="assets/screenshots/qr-details.png" alt="The QR code details page with PNG and SVG downloads"><br><sub>QR details: preview the code and download it as PNG or SVG.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/link-details-dark.png" alt="Link details in the dark theme"><br><sub>Dark theme: link details with its chart and QR code.</sub></td>
+    <td width="50%" align="center"><img src="assets/screenshots/home-mobile.png" alt="The home page on a phone" width="170"> <img src="assets/screenshots/analytics-mobile-dark.png" alt="The analytics page on a phone in the dark theme" width="170"><br><sub>On a phone: home, and analytics in the dark theme.</sub></td>
+  </tr>
+</table>
+
 ## Quick start with Docker
 
 Copy the example environment file and fill it in:

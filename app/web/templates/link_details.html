@@ -36,8 +36,8 @@
         </div>
         <p class="stat desk-only">{{ link.clicks }}</p>
         {% if desk_plot %}
-        <div class="desk-only">{{ mini_chart(desk_plot, 496, 188, True, 6, 14, 16, 20) }}</div>
-        <div class="mobile-only">{{ mini_chart(phone_plot, 328, 212, True, 6, 14, 16, 26, True) }}</div>
+        <div class="desk-only">{{ mini_chart(desk_plot, 496, 188, True, 6, 14, 16, 20, tips=True) }}</div>
+        <div class="mobile-only">{{ mini_chart(phone_plot, 328, 212, True, 6, 14, 16, 26, True, tips=True) }}</div>
         {% endif %}
       </section>
       <section class="card qr-card" id="qr">

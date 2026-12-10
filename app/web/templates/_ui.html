@@ -60,7 +60,7 @@
 {%- endmacro %}
 
 
-{% macro mini_chart(plot, width, height, grid, gl=4, gr=0, lx=12, drop=24, sparse=False) -%}
+{% macro mini_chart(plot, width, height, grid, gl=4, gr=0, lx=12, drop=24, sparse=False, tips=False) -%}
 <svg class="mini-chart" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="Clicks per day, last 7 days">
   {% if grid %}{% for tick in plot.ticks %}
   <line x1="{{ plot.marks[0].x - gl }}" y1="{{ tick.y }}" x2="{{ plot.marks[-1].x + gr }}" y2="{{ tick.y }}" class="grid"/>
@@ -70,6 +70,13 @@
   <polyline points="{{ plot.line }}" class="line"/>
   {% for mark in plot.marks %}
   <circle cx="{{ mark.x }}" cy="{{ mark.y }}" r="3.5"><title>{{ mark.label }}: {{ mark.n }}</title></circle>
+  {% if tips %}{% set tx = [[mark.x - 54, 2]|max, width - 110]|min %}<circle class="chart-hit" cx="{{ mark.x }}" cy="{{ mark.y }}" r="16" tabindex="0" role="button" aria-label="{{ mark.n }} click{{ "" if mark.n == 1 else "s" }}, {{ mark.day }}"/>
+  <g class="chart-tip" aria-hidden="true">
+    <rect x="{{ tx }}" y="{{ mark.y - 60 }}" width="108" height="46" rx="8"/>
+    <path d="M{{ mark.x - 5 }} {{ mark.y - 14 }} L{{ mark.x }} {{ mark.y - 8 }} L{{ mark.x + 5 }} {{ mark.y - 14 }}"/>
+    <text class="tip-count" x="{{ tx + 54 }}" y="{{ mark.y - 45 }}">{{ mark.n }} click{{ "" if mark.n == 1 else "s" }}</text>
+    <text class="tip-day" x="{{ tx + 54 }}" y="{{ mark.y - 28 }}">{{ mark.day }}</text>
+  </g>{% endif %}
   {% if not sparse or loop.index0 is even %}<text x="{{ mark.x }}" y="{{ plot.floor + drop }}" text-anchor="middle">{{ mark.label }}</text>{% endif %}
   {% endfor %}
 </svg>

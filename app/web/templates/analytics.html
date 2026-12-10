@@ -37,8 +37,8 @@
       </div>
       <p class="label desk-only">{{ total_label }}</p>
       <p class="stat">{{ week_total }}<span class="unit"> clicks</span></p>
-      <div class="desk-only">{{ mini_chart(desk_plot, 880, 270, True, 6, 14, 16, 20) }}</div>
-      <div class="mobile-only">{{ mini_chart(phone_plot, 358, 180, True, 6, 14, 16, 26, True) }}</div>
+      <div class="desk-only">{{ mini_chart(desk_plot, 880, 270, True, 6, 14, 16, 20, tips=True) }}</div>
+      <div class="mobile-only">{{ mini_chart(phone_plot, 358, 180, True, 6, 14, 16, 26, True, tips=True) }}</div>
     </section>
     <div class="bar-cards">
       {% if busiest %}

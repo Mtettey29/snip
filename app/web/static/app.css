@@ -12,6 +12,7 @@
   --dialog-line: #e5e5e5;
   --tip-bg: #111111;
   --tip-fg: #fafafa;
+  --tip-sub: #c4c4c4;
   --green: #22c55e;
   --label: #111111;
   --short-link: #22c55e;
@@ -46,6 +47,7 @@
   --dialog-line: #4a4a4a;
   --tip-bg: #fafafa;
   --tip-fg: #111111;
+    --tip-sub: #5c5c5c;
   --short-link: #22c55e;
   --outline: #6b6b6b;
   --area: .16;
@@ -62,11 +64,12 @@
     --muted: #c4c4c4;
     --wash: #16301f;
     --tile: #2b2b2b;
-  --seg-track: #111111;
+    --seg-track: #111111;
     --panel: #2b2b2b;
     --dialog-line: #4a4a4a;
     --tip-bg: #fafafa;
     --tip-fg: #111111;
+    --tip-sub: #5c5c5c;
     --short-link: #22c55e;
     --outline: #6b6b6b;
     --area: .16;
@@ -1814,6 +1817,11 @@ body.not-found-app { align-content: start; }
     display: grid;
     place-items: center;
   }
+  body.not-found-app .mobile-bar .plus { margin-right: 0; }
+  body.not-found-app .mobile-bar .wordmark { height: 28px; }
+  body.not-found-app .plus svg, body.not-found-app .hamburger svg { display: none; }
+  body.not-found-app .plus::before { content: "+"; }
+  body.not-found-app .hamburger::after { content: ""; }
   body.not-found-app .hamburger::before {
     content: "";
     width: 16px;
@@ -1879,7 +1887,7 @@ body.not-found-app { align-content: start; }
   #delete-account {
     border: 0;
     border-radius: 20px 20px 0 0;
-    padding: 8px 16px 34px;
+    padding: 8px 16px max(34px, env(safe-area-inset-bottom));
     background: var(--card);
     color: var(--ink);
     box-shadow: none;
@@ -2058,10 +2066,10 @@ body.not-found-app { align-content: start; }
   background: repeating-linear-gradient(var(--line) 0 8px, transparent 8px 14px);
   border-radius: 1px;
 }
-.shorten-art .cut-chain { position: absolute; left: calc(50% - 262px); top: 27px; width: 523px; margin: 0; color: var(--ink); }
+.shorten-art .cut-chain { position: absolute; left: max(0px, calc(50% - 262px)); top: 27px; width: min(523px, 100%); margin: 0; color: var(--ink); }
 .shorten-art .art-chip {
   position: absolute;
-  left: calc(50% - 178px);
+  left: max(calc(50% - 178px), 76px);
   top: 86px;
   transform: translateX(-50%);
   height: 40px;
@@ -2315,7 +2323,7 @@ h2[tabindex="-1"]:focus { outline: none; }
 }
 
 @media (max-width: 800px) {
-  dialog#create-menu { padding: 8px 12px 62px; background: var(--card); }
+  dialog#create-menu { padding: 8px 12px max(62px, env(safe-area-inset-bottom)); background: var(--card); }
   #create-menu .grabber { margin: 0 auto; background: var(--muted); opacity: .5; }
   #create-menu .menu-title { margin: 19px 0 10px 8px; font-size: 20px; font-weight: 600; line-height: 24px; }
   #create-menu .menu-row { min-height: 56px; padding: 0 12px 0 16px; border-radius: 12px; font-size: 16px; font-weight: 500; }
@@ -2438,7 +2446,7 @@ dialog#create-qr { width: min(760px, calc(100% - 32px)); }
 dialog#edit-link { margin-top: 190px; }
 
 @media (max-width: 800px) {
-  dialog.form-sheet { width: 100%; max-width: 100%; margin: auto 0 0; padding: 8px 16px 46px; box-shadow: none; flex-direction: column; }
+  dialog.form-sheet { width: 100%; max-width: 100%; margin: auto 0 0; padding: 8px 16px max(46px, env(safe-area-inset-bottom)); box-shadow: none; flex-direction: column; }
   dialog.form-sheet[open] { display: flex; }
   .form-sheet .grabber { margin: 0 auto; background: var(--muted); opacity: .5; }
   .form-sheet .sheet-head { height: 44px; margin-top: 9px; }
@@ -2543,7 +2551,7 @@ dialog.confirm { width: min(460px, calc(100% - 32px)); margin-top: 240px; }
 /* ---------- Row actions sheet (mobile) ---------- */
 dialog.actions[open] { display: block; }
 @media (max-width: 800px) {
-  dialog.actions { max-height: none; padding: 8px 16px 26px; background: var(--card); border: 1px solid var(--dialog-line); border-bottom: 0; }
+  dialog.actions { max-height: none; padding: 8px 16px max(26px, env(safe-area-inset-bottom)); background: var(--card); border: 1px solid var(--dialog-line); border-bottom: 0; }
   dialog.actions .grabber { margin: 0 auto; background: var(--muted); opacity: .5; }
   .actions-head { margin-top: 10px; padding: 0 4px 11px; border-bottom: 1px solid var(--line); }
   .actions-head h2, .actions-head p { margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -2764,7 +2772,7 @@ dialog.actions[open] { display: block; }
 }
 
 /* ---------- Phone menu drawer ---------- */
-#nav-drawer { padding: 0 12px 50px; background: var(--paper); border-right: 1px solid var(--line); }
+#nav-drawer { padding: 0 12px max(50px, env(safe-area-inset-bottom)); background: var(--paper); border-right: 1px solid var(--line); }
 #nav-drawer[open] { display: flex; flex-direction: column; }
 .drawer-top { display: flex; justify-content: space-between; align-items: center; height: 44px; margin: 4px 0 0 8px; }
 #nav-drawer .brand { width: auto; min-height: 0; padding: 0; }
@@ -2786,3 +2794,18 @@ dialog.actions[open] { display: block; }
 #nav-drawer .theme ~ a + a { margin-top: 0; }
 .drawer-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); outline: none; }
 #nav-drawer .create { background: var(--green); }
+
+/* ---------- Chart tooltip (analytics and link details) ---------- */
+.mini-chart { overflow: visible; }
+.mini-chart .chart-hit { r: 16px; fill: transparent; outline: none; cursor: pointer; }
+.chart-tip { display: none; pointer-events: none; }
+.chart-hit:hover + .chart-tip, .chart-hit:focus + .chart-tip, .chart-hit.on + .chart-tip { display: block; }
+.mini-chart .chart-tip rect, .mini-chart .chart-tip path { fill: var(--tip-bg); }
+.mini-chart .chart-tip text { text-anchor: middle; fill: var(--tip-fg); }
+.mini-chart .chart-tip .tip-count { font-size: 13px; font-weight: 600; }
+.mini-chart .chart-tip .tip-day { font-size: 12px; font-weight: 400; fill: var(--tip-sub); }
+
+/* Phone: keep the page end clear of the home indicator (pages with a dock handle it themselves). */
+@media (max-width: 800px) {
+  .main:not(.detail, .dash) { padding-bottom: calc(32px + env(safe-area-inset-bottom)); }
+}
